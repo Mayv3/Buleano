@@ -294,9 +294,9 @@ export default function SectionArt({ page }: { page: string }) {
     >
       <path
         d="M56 128C18 81 92 83 112 46c31-56 96-13 127 10 13 10 82 13 45 72Z"
-        fill="#eee9ff"
+        fill="var(--illustration-base)"
       />
-      <ellipse cx="171" cy="130" rx="134" ry="6" fill="#ded4fa" />
+      <ellipse cx="171" cy="130" rx="134" ry="6" fill="var(--illustration-shadow)" />
       <path
         d="M55 31q1 12 11 13-10 2-11 14-2-12-12-14 10-1 12-13m240 49q0 8 8 10-8 1-8 11-2-10-9-11 7-2 9-10"
         fill={purple}

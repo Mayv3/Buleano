@@ -15,7 +15,7 @@ main.record {
 .return,
 .cancel {
   font-size: 13px;
-  color: #66677e;
+  color: var(--muted);
   font-weight: 545;
   width: fit-content;
   min-height: 32px;
@@ -80,7 +80,7 @@ main.record {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #4f5266;
+  color: var(--text);
   font-size: 13px;
   font-weight: 580;
   text-align: left;
@@ -93,8 +93,8 @@ main.record {
   appearance: auto;
   width: 100%;
   border-radius: 9px;
-  border: 1px solid #dcdee8;
-  background: #fcfcfe;
+  border: 1px solid var(--control-line);
+  background: var(--control);
   color: var(--ink);
   font-size: 14px;
   min-height: 45px;
@@ -106,7 +106,7 @@ main.record {
 .record select:focus,
 .record textarea:focus,
 .registration input:focus {
-  background: white;
+  background: var(--bg);
   border-color: #9972df;
   outline: 0;
   box-shadow: 0 0 0 4px #8451d911;
@@ -139,7 +139,7 @@ main.record {
   margin-top: 6px;
 }
 .record p {
-  color: #686b82;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -156,7 +156,7 @@ main.record {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  color: #676b82;
+  color: var(--muted);
   font-size: 13px;
   padding-block: 5px;
 }
@@ -279,7 +279,7 @@ main.record {
     position: sticky;
     bottom: 0;
     z-index: 1;
-    background: white;
+    background: var(--bg);
     padding-block: 14px;
     box-shadow: 0 -10px 18px -10px #ffffff;
   }

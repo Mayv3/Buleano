@@ -137,7 +137,7 @@ header,
   display: none;
 }
 aside {
-  background: #f8f8fc;
+  background: var(--aside);
   border-right: 1px solid var(--line);
   position: fixed;
   inset: 0 auto 0 0;
@@ -170,7 +170,7 @@ nav {
 nav small {
   font-size: 10.5px;
   text-transform: uppercase;
-  color: #9196aa;
+  color: var(--muted);
   font-weight: 680;
   letter-spacing: 0.095em;
   margin: 24px 13px 9px;
@@ -190,11 +190,11 @@ aside button {
   margin: 2px 0;
 }
 aside button svg {
-  color: #737c92;
+  color: var(--muted);
 }
 aside button:hover {
   color: var(--violet);
-  background: #eeeafa;
+  background: var(--hover);
 }
 aside button[aria-current="page"] {
   background: #7542d4;
@@ -208,7 +208,7 @@ aside button[aria-current="page"] sup {
 sup {
   margin-left: auto;
   padding: 2px 7px;
-  background: #f1ebff;
+  background: var(--selected);
   color: var(--violet);
   border-radius: 6px;
   font-size: 11px;
@@ -240,7 +240,7 @@ sup {
   height: 35px;
   width: 35px;
   object-fit: cover;
-  background: #edf0f8;
+  background: var(--subtle);
 }
 .body {
   margin-left: var(--side);
@@ -248,7 +248,7 @@ sup {
 }
 header {
   height: 68px;
-  background: white;
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
   padding: 0 4%;
   gap: 15px;
@@ -262,7 +262,7 @@ header i {
 }
 header > svg {
   --size: 14px;
-  color: #a5acbc;
+  color: var(--muted);
 }
 header strong {
   font-weight: 580;
@@ -276,13 +276,13 @@ header strong {
   color: var(--text);
 }
 .icon:hover {
-  background: #f3f0fc;
+  background: var(--hover);
 }
 
 kbd {
   margin-left: auto;
   border: 1px solid var(--line);
-  background: #fafbfd;
+  background: var(--subtle);
   border-radius: 4px;
   padding: 2px 5px;
   font: 11px inherit;
@@ -297,7 +297,7 @@ kbd {
   top: 4px;
   right: 5px;
   background: #8551ec;
-  border: 1.5px solid white;
+  border: 1.5px solid var(--bg);
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -319,8 +319,8 @@ main {
 input,
 select,
 textarea {
-  background: white;
-  border: 1px solid #dfe2ec;
+  background: var(--control);
+  border: 1px solid var(--control-line);
   border-radius: 9px;
   min-height: 39px;
   padding: 9px 14px;
@@ -349,7 +349,7 @@ textarea {
   padding: 0;
   position: relative;
   --size: 16px;
-  color: #40475c;
+  color: var(--text);
   font-weight: 540;
 }
 .date select {
@@ -428,7 +428,7 @@ textarea {
   white-space: nowrap;
 }
 .change b {
-  color: #119567;
+  color: var(--positive);
   display: flex;
   align-items: center;
   font-weight: 650;
@@ -436,7 +436,7 @@ textarea {
   gap: 1px;
 }
 .change b.down {
-  color: #e05362;
+  color: var(--negative);
 }
 .plot {
   width: 100%;
@@ -461,10 +461,10 @@ textarea {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #8051ec;
+  background: var(--plot);
 }
 .legend i + i {
-  background: #cabbf9;
+  background: var(--comparison);
   margin-left: 12px;
 }
 .chart {
@@ -482,13 +482,13 @@ textarea {
 .axis {
   position: absolute;
   width: 100%;
-  border-top: 1px dashed #e6e6f1;
+  border-top: 1px dashed var(--line);
   pointer-events: none;
 }
 .axis span,
 .month {
   position: absolute;
-  color: #858da1;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 460;
   white-space: nowrap;
@@ -518,9 +518,9 @@ textarea {
   content: "";
   width: 9px;
   height: 9px;
-  background: #8250ea;
+  background: var(--plot);
   box-shadow: 0 0 0 4px #8558ec20;
-  border: 2px solid white;
+  border: 2px solid var(--bg);
   border-radius: 50%;
   position: absolute;
   transform: translate(-54%, -50%);
@@ -528,7 +528,7 @@ textarea {
 .marker b {
   position: absolute;
   top: -46px;
-  background: #25243a;
+  background: var(--tip);
   color: white;
   padding: 7px 10px;
   font-weight: 560;
@@ -555,7 +555,7 @@ textarea {
 .item {
   width: 100%;
   padding: 12px 0;
-  border-bottom: 1px solid #eef0f5;
+  border-bottom: 1px solid var(--line);
   font-size: 13px;
   gap: 11px;
   font-weight: 610;
@@ -571,13 +571,13 @@ textarea {
   white-space: nowrap;
 }
 .task > svg {
-  color: #a1a7b7;
+  color: var(--muted);
 }
 .due {
   font-size: 11px;
   white-space: nowrap;
   font-weight: 550;
-  color: #778096;
+  color: var(--muted);
 }
 .d-1,
 .d0 {
@@ -611,12 +611,12 @@ table {
 th,
 td {
   padding: 14px 16px;
-  border-top: 1px solid #edeff5;
+  border-top: 1px solid var(--line);
 }
 th {
-  background: #fafbfe;
+  background: var(--subtle);
   font-size: 12px;
-  color: #80889d;
+  color: var(--muted);
   font-weight: 550;
   padding-block: 12px;
 }
@@ -639,7 +639,7 @@ tr:has(td) {
 tr:hover td,
 .item:hover,
 .task:hover {
-  background: #fcfbff;
+  background: var(--hover);
 }
 .pill {
   border-radius: 25px;
@@ -735,6 +735,7 @@ summary {
   text-align: center;
 }
 dialog {
+  background: var(--surface);
   border: 0;
   border-radius: 18px;
   box-shadow: 0 20px 70px #16133626;
@@ -783,7 +784,7 @@ body:has(dialog[open]) {
     radial-gradient(ellipse at bottom right, #c5f2ff, transparent 55%);
 }
 .login .card {
-  background: white;
+  background: var(--surface);
   border-radius: 18px;
   width: min(430px, 94vw);
   padding: 36px;
@@ -1073,7 +1074,7 @@ body:has(dialog[open]) {
   margin: 0;
 }
 .welcome h1 {
-  color: #2d214d;
+  color: var(--ink);
 }
 .desk {
   position: absolute;
@@ -1294,11 +1295,11 @@ main > form.card {
 .task:hover,
 tr:hover td,
 .board button:hover {
-  background: #f7f5ff;
+  background: var(--hover);
 }
 .item[aria-pressed="true"] {
-  background: #efe9ff;
-  color: #6025c3;
+  background: var(--selected);
+  color: var(--selected-ink);
   border-radius: 8px;
   padding-inline: 12px;
 }

@@ -134,7 +134,7 @@ function Line({
         <path
           d={curve(prev, max)}
           vectorEffect="non-scaling-stroke"
-          stroke="#bdadf6"
+          stroke="var(--comparison)"
           strokeDasharray="5 6"
           strokeWidth="2"
           fill="none"
@@ -280,7 +280,7 @@ export default function Dashboard({ period }: { period: number }) {
                 3230,
               ].slice(start)}
               max={max}
-              color="#8051ec"
+              color="var(--plot)"
               id="area"
             />
             {months.slice(start).map((m, i) => (

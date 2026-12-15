@@ -18,6 +18,7 @@ import { signIn, signOut } from "next-auth/react";
 import gsap from "gsap";
 import { initial, roles, DB } from "./shared/data";
 import { Context, Brand, Avatar, Field } from "./shared/ui";
+import { ThemeButton } from "./shared/Theme";
 import SearchMenu from "./shared/SearchMenu";
 import SectionArt from "./shared/SectionArt";
 import Dashboard, { Tasks, tasks } from "./dashboard/Dashboard";
@@ -259,6 +260,7 @@ export default function Workspace({ oauth, google }: Props) {
       {!me ? (
         <div className="login">
           <section className="card stack">
+            <ThemeButton />
             <Brand />
             <img className="login-art" alt="" src="/estudio.svg" />
             {modal === "Registro gratuito" ? (
@@ -392,6 +394,7 @@ export default function Workspace({ oauth, google }: Props) {
               <strong>{page}</strong>
               <div className="grow" />
               <SearchMenu key={page + uid} pages={items.map((a) => a[1])} />
+              <ThemeButton />
               <button
                 className="icon bell"
                 aria-label="Notificaciones"

@@ -1,0 +1,196 @@
+﻿:root {
+  color-scheme: light;
+  --surface: #fff;
+  --aside: #f8f8fc;
+  --subtle: #f6f6fa;
+  --control: #fcfcfe;
+  --control-line: #dfe2ec;
+  --hover: #f7f5ff;
+  --selected: #f1ecff;
+  --selected-ink: #6334bf;
+  --positive: #119567;
+  --negative: #e05362;
+  --plot: #8051ec;
+  --comparison: #bdadf6;
+  --scrollbar: #cbc8da;
+  --scrollbar-hover: #958aa9;
+  --tip: #25243a;
+  --illustration-base: #eee9ff;
+  --illustration-shadow: #ded4fa;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f3f2fb;
+  --text: #d1cfe1;
+  --muted: #abaac1;
+  --line: #30303f;
+  --violet: #b89afa;
+  --bg: #14141e;
+  --surface: #242433;
+  --aside: #1a1a27;
+  --subtle: #1d1d2b;
+  --control: #1c1c2a;
+  --control-line: #404054;
+  --hover: #28253d;
+  --selected: #392d55;
+  --selected-ink: #d8c3ff;
+  --positive: #68dbb5;
+  --negative: #ff8e9d;
+  --plot: #b18bff;
+  --comparison: #7969ad;
+  --scrollbar: #49485f;
+  --scrollbar-hover: #77728f;
+  --tip: #403458;
+  --illustration-base: #484064;
+  --illustration-shadow: #625488;
+}
+.theme-switch {
+  flex: none;
+}
+.theme-switch svg {
+  animation: theme-in 0.26s ease-out;
+}
+@keyframes theme-in {
+  from {
+    opacity: 0;
+    transform: rotate(-35deg) scale(0.7);
+  }
+}
+.login .card {
+  position: relative;
+}
+.login .theme-switch {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+header > strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+header > .icon,
+header > .finder {
+  flex-shrink: 0;
+}
+@media (max-width: 1050px) {
+  header > span,
+  header > svg,
+  header > i {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  header {
+    gap: 5px;
+  }
+  header > .grow {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .login .theme-switch {
+    top: 8px;
+    right: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch svg {
+    animation: none;
+  }
+}
+
+[data-theme="dark"] .brand img + img {
+  filter: brightness(1.72) saturate(0.78);
+}
+[data-theme="dark"] .theme-switch {
+  color: #f6d99d;
+}
+[data-theme="dark"] .login {
+  background:
+    radial-gradient(ellipse at top left, #322157, transparent 64%),
+    radial-gradient(ellipse at bottom right, #10353f, transparent 62%),
+    var(--bg);
+  background-size: 150% 150%;
+}
+[data-theme="dark"] .login .card,
+[data-theme="dark"] dialog {
+  box-shadow: 0 20px 78px #04030d66;
+}
+[data-theme="dark"] dialog::backdrop,
+[data-theme="dark"] .toggle .veil {
+  background: #060611a6;
+}
+[data-theme="dark"] .toast,
+[data-theme="dark"] .feedback {
+  background: #40385d;
+}
+[data-theme="dark"] .btn:hover,
+[data-theme="dark"] .date:hover {
+  border-color: #79659e;
+}
+[data-theme="dark"] a.btn[href*="wa.me"] {
+  color: #71e3be;
+  background: #163b35;
+}
+[data-theme="dark"] a.btn[href*="wa.me"]:hover {
+  background: #1b5144;
+}
+[data-theme="dark"] .views [aria-pressed="true"] {
+  background: #6440af;
+}
+[data-theme="dark"] .result-menu {
+  box-shadow: 0 12px 40px #05051080;
+}
+[data-theme="dark"] .board .lead:hover {
+  background: #333048;
+}
+[data-theme="dark"] .board .lead {
+  box-shadow: none;
+}
+[data-theme="dark"] .d-1,
+[data-theme="dark"] .p3 {
+  color: #ffa1b1;
+  background: #482433;
+}
+[data-theme="dark"] .d0 {
+  color: #ffbd7e;
+  background: #442f21;
+}
+[data-theme="dark"] .pill.p0 {
+  color: #d1b9ff;
+  background: #3d2c53;
+}
+[data-theme="dark"] .p1 {
+  color: #90c5ff;
+  background: #203151;
+}
+[data-theme="dark"] .p2 {
+  color: #7ae5be;
+  background: #163933;
+}
+[data-theme="dark"] .danger {
+  color: var(--negative);
+}
+[data-theme="dark"] .record-actions {
+  box-shadow: none;
+}
+[data-theme="dark"] .marker b {
+  box-shadow: 0 2px 8px #0003;
+}
+[data-theme="dark"] .board section.dropping,
+[data-theme="dark"] .pipeline section.dropping {
+  background: #36294e;
+}
+[data-theme="dark"] .search-field input::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--muted);
+}
+[data-theme="dark"] option {
+  background: var(--surface);
+  color: var(--ink);
+}
+[data-theme="dark"] .logo {
+  box-shadow: 0 0 0 1px #ffffff18;
+}

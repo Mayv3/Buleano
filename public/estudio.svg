@@ -6,13 +6,22 @@
 @keyframes fly{50%{transform:translate(7px,-8px)}}
 @keyframes blink{0%,56%,60%,100%{transform:scaleY(1)}58%{transform:scaleY(.08)}}
 }
+
+.night{display:none}
+@media(prefers-color-scheme:dark){
+.night{display:inline}
+.sky{fill:#494168}
+.ground{fill:#645584}
+.sun{fill:#fff3c7}
+}
 </style>
 <defs>
 <linearGradient id="case" x2="0.7" y2="1"><stop stop-color="#a98afd"/><stop offset="1" stop-color="#7748e7"/></linearGradient>
 <path id="star" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z"/>
 </defs>
-<path fill="#dcd3ff" d="M128 193c-30-24-32-64-1-80 41-22 49 3 96-39 53-46 93-24 134-40 77-30 143 1 155 58 7 31 79 37 64 101Z"/>
-<circle cx="454" cy="76" r="54" fill="#ffda83"/>
+<path class="sky" fill="#dcd3ff" d="M128 193c-30-24-32-64-1-80 41-22 49 3 96-39 53-46 93-24 134-40 77-30 143 1 155 58 7 31 79 37 64 101Z"/>
+<circle class="sun" cx="454" cy="76" r="54" fill="#ffda83"/>
+<g class="night"><circle cx="433" cy="69" r="46" fill="#494168"/><use href="#star" x="427" y="60" fill="#ecdfff"/><use href="#star" x="527" y="34" fill="#fff4b8"/><circle cx="412" cy="82" r="2.5" fill="white"/></g>
 <path stroke="#8766cf" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 8" d="M6 123C88 153 121 53 74 61c-54 10-5 88 92-3"/>
 <g id="plane" stroke="#392765" stroke-width="2.5" stroke-linejoin="round">
 <path fill="#fff" d="m108 43 112-26-38 70-27-26Z"/>
@@ -20,7 +29,7 @@
 <path fill="#7654c9" d="m148 83 14-16 7 7Z"/>
 </g>
 <use href="#star" x="272" y="50" fill="#854de6"/><use href="#star" x="571" y="89" fill="#8960e4"/><use href="#star" x="91" y="163" fill="#f8ad45"/>
-<ellipse cx="343" cy="194" rx="276" ry="8" fill="#c9bbf6"/>
+<ellipse cx="343" cy="194" rx="276" ry="8" class="ground" fill="#c9bbf6"/>
 <g stroke="#302248" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
 <!-- books and a coffee cup -->
 <path d="M147 170h118v21H147a10.5 10.5 0 0 1 0-21Z" fill="#fff"/>
