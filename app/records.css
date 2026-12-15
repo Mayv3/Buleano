@@ -1,0 +1,308 @@
+﻿main[hidden] {
+  display: none;
+}
+main.record {
+  max-width: 1320px;
+  gap: 26px;
+  animation: enter-record 0.24s ease-out;
+}
+@keyframes enter-record {
+  from {
+    opacity: 0.2;
+    transform: translateY(6px);
+  }
+}
+.return,
+.cancel {
+  font-size: 13px;
+  color: #66677e;
+  font-weight: 545;
+  width: fit-content;
+  min-height: 32px;
+}
+.return:hover,
+.cancel:hover {
+  color: var(--violet);
+}
+.return svg {
+  transition: transform 0.2s;
+}
+.return:hover svg {
+  transform: translateX(-3px);
+}
+.record-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(255px, 1fr);
+  gap: clamp(46px, 6vw, 112px);
+  align-items: start;
+}
+.record-fields,
+.record-summary,
+.project-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record h1 {
+  font-size: clamp(28px, 2.4vw, 36px);
+  outline: none;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  margin-bottom: 11px;
+}
+.record h2 {
+  font-size: 17px;
+  font-weight: 730;
+  letter-spacing: -0.02em;
+}
+.record h3 {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.record form {
+  gap: 21px;
+}
+.record form h2:not(:first-child),
+.project-content > h3 {
+  margin-top: 9px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.record label,
+.registration label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #4f5266;
+  font-size: 13px;
+  font-weight: 580;
+  text-align: left;
+  min-width: 0;
+}
+.record input:not([type="checkbox"]),
+.record select,
+.record textarea,
+.registration input {
+  appearance: auto;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid #dcdee8;
+  background: #fcfcfe;
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 45px;
+  padding: 11px 13px;
+  box-shadow: none;
+  transition: 0.2s;
+}
+.record input:not([type="checkbox"]):focus,
+.record select:focus,
+.record textarea:focus,
+.registration input:focus {
+  background: white;
+  border-color: #9972df;
+  outline: 0;
+  box-shadow: 0 0 0 4px #8451d911;
+}
+.record textarea {
+  min-height: 100px;
+  line-height: 1.6;
+}
+.record label.row {
+  flex-direction: row;
+  align-items: center;
+}
+.record input[type="checkbox"] {
+  min-height: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--violet);
+}
+.record-summary {
+  gap: 13px;
+  align-items: stretch;
+}
+.record .section-art {
+  width: min(225px, 100%);
+  align-self: flex-start;
+  margin: 0 0 14px;
+}
+.record-summary .btn {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+.record p {
+  color: #686b82;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.record .history-note {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+.record-summary h3 {
+  margin-top: 10px;
+}
+.summary-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #676b82;
+  font-size: 13px;
+  padding-block: 5px;
+}
+.summary-line strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
+.summary-line .avatar {
+  width: 24px;
+  height: 24px;
+}
+.record-actions,
+.remove-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+.record-actions .primary {
+  order: -1;
+}
+.cancel {
+  padding-inline: 6px;
+}
+.danger {
+  color: #b9324a;
+  font-size: 12.5px;
+  align-self: flex-start;
+  min-height: 36px;
+}
+.record .project-content {
+  gap: 12px;
+}
+.record .item {
+  margin-top: -8px;
+}
+.record .item:hover {
+  color: var(--violet);
+}
+.record-summary .inset {
+  font-size: 12px;
+  color: var(--text);
+}
+.registration .cancel {
+  align-self: center;
+}
+@media (max-width: 930px) {
+  .record-body {
+    gap: 34px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(210px, 1fr);
+  }
+  .field-pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  main.record {
+    gap: 17px;
+    max-width: 560px;
+    padding-inline: 20px;
+  }
+  .record-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .record-summary {
+    border-top: 1px solid var(--line);
+    padding-top: 19px;
+  }
+  .record .section-art {
+    width: 152px;
+    align-self: center;
+    margin-bottom: 6px;
+  }
+  .record h1 {
+    font-size: 25px;
+    margin-bottom: 4px;
+  }
+  .record form {
+    gap: 16px;
+  }
+  .record form h2:not(:first-child) {
+    margin-top: 4px;
+    padding-top: 16px;
+  }
+  .record-actions {
+    gap: 9px;
+  }
+  .record-actions .primary {
+    flex: 1 0 100%;
+  }
+  .record-actions .btn {
+    flex: 1;
+  }
+  .record-actions .cancel {
+    margin: auto;
+  }
+  .record input:not([type="checkbox"]),
+  .record textarea,
+  .record select,
+  .registration input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.record {
+    animation: none;
+  }
+}
+
+@media (min-height: 620px) {
+  .record-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: white;
+    padding-block: 14px;
+    box-shadow: 0 -10px 18px -10px #ffffff;
+  }
+  .record-fields :is(input, select, textarea) {
+    scroll-margin-bottom: 120px;
+  }
+}
+.record-fields:has(.record-actions) form {
+  padding-bottom: 1px;
+}
+.record-fields h1 {
+  margin-bottom: 5px;
+}
+.record form {
+  gap: 17px;
+}
+.record form h2:not(:first-child) {
+  padding-top: 17px;
+  margin-top: 3px;
+}
+.record .record-actions {
+  margin-top: 0;
+}
+.toast {
+  pointer-events: none;
+}

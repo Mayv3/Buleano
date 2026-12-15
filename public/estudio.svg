@@ -1,0 +1,69 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 214" fill="none">
+<style>
+@media(prefers-reduced-motion:no-preference){
+#plane{animation:fly 5s ease-in-out infinite}
+#eyes{transform-origin:344px 87px; animation:blink 5s infinite}
+@keyframes fly{50%{transform:translate(7px,-8px)}}
+@keyframes blink{0%,56%,60%,100%{transform:scaleY(1)}58%{transform:scaleY(.08)}}
+}
+</style>
+<defs>
+<linearGradient id="case" x2="0.7" y2="1"><stop stop-color="#a98afd"/><stop offset="1" stop-color="#7748e7"/></linearGradient>
+<path id="star" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z"/>
+</defs>
+<path fill="#dcd3ff" d="M128 193c-30-24-32-64-1-80 41-22 49 3 96-39 53-46 93-24 134-40 77-30 143 1 155 58 7 31 79 37 64 101Z"/>
+<circle cx="454" cy="76" r="54" fill="#ffda83"/>
+<path stroke="#8766cf" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 8" d="M6 123C88 153 121 53 74 61c-54 10-5 88 92-3"/>
+<g id="plane" stroke="#392765" stroke-width="2.5" stroke-linejoin="round">
+<path fill="#fff" d="m108 43 112-26-38 70-27-26Z"/>
+<path fill="#bca8ff" d="m149 59 71-42-58 50-14 16Z"/>
+<path fill="#7654c9" d="m148 83 14-16 7 7Z"/>
+</g>
+<use href="#star" x="272" y="50" fill="#854de6"/><use href="#star" x="571" y="89" fill="#8960e4"/><use href="#star" x="91" y="163" fill="#f8ad45"/>
+<ellipse cx="343" cy="194" rx="276" ry="8" fill="#c9bbf6"/>
+<g stroke="#302248" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+<!-- books and a coffee cup -->
+<path d="M147 170h118v21H147a10.5 10.5 0 0 1 0-21Z" fill="#fff"/>
+<path d="M264 170H146a11 11 0 0 0 0 22h118" stroke="#7245d7" stroke-width="5"/>
+<path d="M132 148h112a11 11 0 0 1 0 22H132Z" fill="#82e4d2"/>
+<path d="M153 153v12m7-12v12m65-12v12" stroke="#fff"/>
+<path d="M178 111c-26-9-29 24 0 23" stroke-width="7"/>
+<path d="M177 111c-26-9-29 24 0 23" stroke="#fff" stroke-width="3"/>
+<path d="M170 103h47v27q0 18-17 18h-13q-17 0-17-18Z" fill="#fff"/>
+<ellipse cx="193.5" cy="103" rx="23.5" ry="4" fill="#935638"/>
+<path d="M190 118q-8-7-9 1t11 12q12-6 11-12t-13-1" fill="#ff9275" stroke="none"/>
+<!-- curling tail -->
+<path d="M393 168c44-4 93 33 91-18-2-26-37-28-28-63" stroke-width="23"/>
+<path d="M394 167c44-4 93 33 90-18-2-26-37-28-28-62" stroke="#41315e" stroke-width="17"/>
+<path d="M456 86q-1 8 2 14" stroke="#faf4ff" stroke-width="18"/>
+<!-- cat -->
+<path fill="#3c2c59" d="M297 191q-3-38 22-77h65q58 17 56 77Z"/>
+<path d="M317 125q-14 18-11 64h45q-3-42-20-64" fill="#fff9f4" stroke="none"/>
+<path d="M369 126q9 14 5 45m32-8q-14 4-12 24"/>
+<path d="M352 179q14-14 24-1 7 13-3 13h-28" fill="#fff"/>
+<path d="M376 127q21-5 30 17l-11 1-4 10-22-24" fill="#42ccb7"/>
+<path d="M309 113q38 9 74-6l3 15q-30 20-75 7Z" fill="#69efd6"/>
+<path d="M299 72l2-42q1-6 6-1l25 21q18-4 34 1l28-23q5-5 5 2l-1 47c15 34-16 47-50 46-38 1-68-12-49-51Z" fill="#3c2c59"/>
+<path d="m307 60 1-21 17 16Zm67-4 18-16-2 24Z" stroke="none" fill="#ffafae"/>
+<g id="eyes" stroke="none" fill="#fff6c6">
+<ellipse cx="320" cy="86" rx="11" ry="13"/><ellipse cx="361" cy="86" rx="11" ry="13"/>
+<g fill="#211932"><ellipse cx="317" cy="88" rx="6" ry="9"/><ellipse cx="358" cy="88" rx="6" ry="9"/></g>
+<circle cx="315" cy="84" r="2" fill="white"/><circle cx="356" cy="84" r="2" fill="white"/></g>
+<path d="M335 95h10l-5 5Z" fill="#ffa59d" stroke="none"/>
+<path stroke="#efe3ff" stroke-width="1.7" d="M340 100q-2 7-8 3m8-3q2 7 8 3m-42-4-22-6m22 11-19 4m87-9 31-7m-30 13 27 4"/>
+<!-- notebook -->
+<path d="M246 181h127q1 11-11 11H241Z" fill="#d7ceff"/>
+<path d="m224 99 92 4q6 0 7 6l19 82H237l-20-84q-2-8 7-8Z" fill="url(#case)"/>
+<path d="m224 105 91 4 17 72" stroke="#cbb7ff" stroke-width="2"/>
+<path d="M274 133v17a8 8 0 1 0 2-6" stroke="white" stroke-width="5"/><circle cx="275" cy="158" r="3" fill="#75f3dd" stroke="none"/>
+<!-- plant -->
+<path d="M530 156q0-61-26-83m26 83q6-56 29-54m-29 41q-14-34-38-31" stroke="#246663"/>
+<path d="M520 99Q480 102 480 55q41 3 40 44" fill="#45c9a8"/>
+<path d="M529 116q-18-48 25-66 9 48-25 66" fill="#74e7c7"/>
+<path d="M536 137q-1-40 50-33-13 34-50 33" fill="#30bb99"/>
+<path d="M518 137q-38 9-48-26 43-6 48 26" fill="#8decda"/>
+<path d="m503 149 7 43h45l7-43Z" fill="#ff9e79"/>
+<rect x="498" y="141" width="69" height="13" rx="5" fill="#ffc190"/>
+<path stroke="#fff1de" d="m518 163 2 20m11-20v20m13-20-2 20"/>
+<path d="M108 193h481"/>
+</g></svg>
