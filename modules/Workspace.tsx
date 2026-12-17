@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import {
   ChevronsUpDown,
   PanelLeft,
@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { signIn, signOut } from "next-auth/react";
 import gsap from "gsap";
-import { initial, roles, DB } from "./shared/data";
+import { roles } from "./shared/data";
 import { Context, Brand, Avatar, Field } from "./shared/ui";
 import { ThemeButton } from "./shared/Theme";
 import SearchMenu from "./shared/SearchMenu";
@@ -27,8 +27,9 @@ import Projects, { ProjectForm, CloudView } from "./projects/Projects";
 import Finance, { PaymentForm } from "./finance/Finance";
 import Team from "./team/Team";
 import { localStorageWorkspaceStorage } from "../infrastructure/persistence/local-storage-workspace-storage";
-import { resolveWorkspaceSession } from "./auth/services/workspace-session";
-import type { GoogleUser } from "./auth/types";
+import type { GoogleUser } from "./auth";
+import { useWorkspaceData } from "./workspace/hooks/useWorkspaceData";
+import { useWorkspaceNavigation } from "./workspace/hooks/useWorkspaceNavigation";
 const nav = [
   ["Principal", "Resumen", "012"],
   ["", "CRM", "01"],
@@ -57,111 +58,33 @@ type Props = {
   google: GoogleUser | null;
 };
 export default function Workspace({ oauth, google }: Props) {
-  const [db, setDB] = useState(initial),
-    [uid, user] = useState(oauth ? -1 : 0),
-    [page, setPage] = useState("Resumen"),
-    [modal, setModal] = useState(""),
-    [records, setRecords] = useState<
-      { name: string; id: number; scroll: number }[]
-    >([]),
-    [msg, toast] = useState(""),
-    [menu, setMenu] = useState(false),
-    [period, setPeriod] = useState(0),
-    [ready, init] = useState(false);
-
-  const overlay = modal === "Registro gratuito" ? "" : modal;
-  const returnY = useRef<number | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const key = "buleano-1-" + (google?.email || "demo");
-  useEffect(() => {
-    const stored = localStorageWorkspaceStorage.loadWorkspace(key);
-    const d: DB = stored || structuredClone(initial);
-    const session = resolveWorkspaceSession(d, {
+  const [period, setPeriod] = useState(0);
+  const { db, uid, setUid, update, msg, toast, me, role, admin } =
+    useWorkspaceData({
       oauth,
       google,
-      storedProfile: localStorageWorkspaceStorage.loadProfile(oauth ? -1 : 0),
-      loginRequested: new URLSearchParams(location.search).has("login"),
+      storage: localStorageWorkspaceStorage,
     });
-    setDB(session.db);
-    user(session.uid);
-    init(true);
-  }, []);
-  useEffect(() => {
-    if (ready) {
-      localStorageWorkspaceStorage.saveWorkspace(key, db);
-      if (!google) localStorageWorkspaceStorage.saveProfile(uid);
-    }
-  }, [db, uid, ready]);
-  useEffect(() => {
-    if (msg) {
-      const t = setTimeout(() => toast(""), 3000);
-      return () => clearTimeout(t);
-    }
-  }, [msg]);
-  function open(name: string, i = -1) {
-    setMenu(false);
-    if (
-      [
-        "Registro gratuito",
-        "Mi cuenta",
-        "Acceso de demostración",
-        "Crear nuevo",
-        "Próximos pasos",
-      ].includes(name)
-    ) {
-      setModal(name);
-      return;
-    }
-    setModal("");
-    const entry = { name, id: i, scroll: window.scrollY };
-    const replace =
-      name === "Detalle del proyecto" &&
-      ["Nueva oportunidad", "Editar oportunidad", "Nuevo proyecto"].includes(
-        records.at(-1)?.name || "",
-      );
-    if (replace) entry.scroll = records[records.length - 1].scroll;
-    if (records.at(-1)?.name === name && records.at(-1)?.id === i) return;
-    setRecords((prev) => [...(replace ? prev.slice(0, -1) : prev), entry]);
-  }
-  function close() {
-    setModal("");
-  }
-  function back() {
-    returnY.current = records.at(-1)?.scroll ?? 0;
-    setRecords((prev) => prev.slice(0, -1));
-  }
-  function go(p: string) {
-    setPage(p);
-    setMenu(false);
-    setRecords([]);
-    close();
-    window.scrollTo(0, 0);
-  }
-  useLayoutEffect(() => {
-    if (!records.length && returnY.current === null) return;
-    if (records.length)
-      document
-        .querySelector<HTMLElement>(".record:not([hidden]) h1")
-        ?.focus({ preventScroll: true });
-    window.scrollTo(0, returnY.current ?? 0);
-    returnY.current = null;
-  }, [records]);
-  function update(change: (d: DB) => void, message = "Cambios guardados") {
-    const d = structuredClone(db);
-    change(d);
-    setDB(d);
-    if (message) toast(message);
-  }
+  const {
+    page,
+    modal,
+    records,
+    menu,
+    setMenu,
+    overlay,
+    dialog,
+    open,
+    close,
+    back,
+    go,
+  } = useWorkspaceNavigation();
+
   function login(i: number) {
     if (i >= 0 && location.search)
       history.replaceState(null, "", location.pathname);
-    user(i);
+    setUid(i);
     go("Resumen");
   }
-  useEffect(() => {
-    if (overlay) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [overlay]);
   useLayoutEffect(() => {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const ctx = gsap.context(() => {
@@ -214,9 +137,6 @@ export default function Workspace({ oauth, google }: Props) {
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
   }, [uid, menu, modal, records]);
-  const me = db.users[uid],
-    role = me?.role,
-    admin = role === 0;
   const items = nav.filter((item) => item[2].includes(String(role)));
   const count = me ? tasks(db, uid).length : 0;
   function register(f: FormData) {
