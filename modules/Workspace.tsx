@@ -1,10 +1,6 @@
 "use client";
 import { useState, useEffect, useLayoutEffect } from "react";
 import {
-  ChevronsUpDown,
-  PanelLeft,
-  ChevronRight,
-  Bell,
   Plus,
   X,
   Check,
@@ -19,7 +15,6 @@ import gsap from "gsap";
 import { roles } from "./shared/data";
 import { Context, Brand, Avatar, Field } from "./shared/ui";
 import { ThemeButton } from "./shared/Theme";
-import SearchMenu from "./shared/SearchMenu";
 import SectionArt from "./shared/SectionArt";
 import Dashboard, { Tasks, tasks } from "./dashboard/Dashboard";
 import CRM, { CommercialForm } from "./crm/CRM";
@@ -30,6 +25,8 @@ import { localStorageWorkspaceStorage } from "../infrastructure/persistence/loca
 import type { GoogleUser } from "./auth";
 import { useWorkspaceData } from "./workspace/hooks/useWorkspaceData";
 import { useWorkspaceNavigation } from "./workspace/hooks/useWorkspaceNavigation";
+import { Sidebar } from "./workspace/components/Sidebar";
+import { Header } from "./workspace/components/Header";
 const nav = [
   ["Principal", "Resumen", "012"],
   ["", "CRM", "01"],
@@ -253,74 +250,27 @@ export default function Workspace({ oauth, google }: Props) {
               onClick={() => setMenu(false)}
             />
           )}
-          <aside>
-            <Brand />
-            <nav>
-              {items.map(([group, p]) =>
-                p === "Configuración" ? null : (
-                  <div key={p}>
-                    {group && <small>{group}</small>}
-                    <button
-                      aria-current={page === p ? "page" : undefined}
-                      onClick={() => go(p)}
-                    >
-                      {p}
-                      {p === "Cobros" && (
-                        <sup aria-hidden="true">
-                          {db.payments.filter((a) => !a.paid).length}
-                        </sup>
-                      )}
-                    </button>
-                  </div>
-                ),
-              )}
-            </nav>
-            {admin && (
-              <button
-                className="settings"
-                aria-current={page === "Configuración" ? "page" : undefined}
-                onClick={() => go("Configuración")}
-              >
-                Configuración
-              </button>
-            )}
-            <button className="person" onClick={() => open("Mi cuenta")}>
-              <Avatar i={uid} />
-              <span>
-                {me.name}
-                <small>{roles[role]}</small>
-              </span>
-              <ChevronsUpDown />
-            </button>
-          </aside>
+          <Sidebar
+            items={items}
+            page={page}
+            unpaidCount={db.payments.filter((a) => !a.paid).length}
+            uid={uid}
+            userName={me.name}
+            roleLabel={roles[role]}
+            admin={admin}
+            go={go}
+            open={open}
+          />
           <div className="body">
-            <header>
-              <button
-                aria-label="Menú"
-                className="icon"
-                onClick={() => setMenu(!menu)}
-              >
-                <PanelLeft />
-              </button>
-              <i />
-              <span>Espacio de trabajo</span>
-              <ChevronRight />
-              <strong>{page}</strong>
-              <div className="grow" />
-              <SearchMenu key={page + uid} pages={items.map((a) => a[1])} />
-              <ThemeButton />
-              <button
-                className="icon bell"
-                aria-label="Notificaciones"
-                onClick={() => open("Próximos pasos")}
-              >
-                <Bell />
-                {count > 0 && <em />}
-              </button>
-              <button aria-label="Mi cuenta" onClick={() => open("Mi cuenta")}>
-                <Avatar i={uid} />
-              </button>
-            </header>
+            <Header
+              page={page}
+              pages={items.map((a) => a[1])}
+              uid={uid}
+              count={count}
+              menu={menu}
+              setMenu={setMenu}
+              open={open}
+            />
             <main key={page} hidden={!!records.length}>
               <div
                 className={
