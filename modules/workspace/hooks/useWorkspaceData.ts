@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { initial, type DB } from "../../shared/data";
-import type { GoogleUser } from "../../auth";
-import { resolveWorkspaceSession } from "../../auth";
+import { initial, type DB } from "../../shared";
+import { resolveWorkspaceSession, type GoogleUser } from "../../auth";
 import type { WorkspaceStorage } from "../contracts/workspace-storage";
 
 type Options = {

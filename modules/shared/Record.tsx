@@ -1,5 +1,6 @@
 ﻿import type { ReactNode } from "react";
 import { useApp, Avatar, Logo } from "./ui";
+import { useRecord } from "./RecordContext";
 import SectionArt from "./SectionArt";
 import { fmt, money, today } from "./data";
 
@@ -14,7 +15,7 @@ export function RecordLayout({
   children: ReactNode;
   context: ReactNode;
 }) {
-  const { modal } = useApp();
+  const { modal } = useRecord();
   return (
     <div className="record-body">
       <div className="record-fields">
@@ -29,7 +30,7 @@ export function RecordLayout({
   );
 }
 export function Actions({ children }: { children: ReactNode }) {
-  const { close } = useApp();
+  const { close } = useRecord();
   return (
     <footer className="record-actions">
       {children}

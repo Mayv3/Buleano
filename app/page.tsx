@@ -1,5 +1,5 @@
-﻿import Workspace from "../modules/Workspace";
-import { getCurrentUser } from "../modules/auth/server/current-user";
+﻿import Workspace from "../modules/workspace";
+import { getCurrentUser } from "../modules/auth/server";
 
 export const dynamic = "force-dynamic";
 

@@ -1,29 +1,26 @@
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import {
   RecordLayout,
   Actions,
   PaymentPreview,
   SummaryLine,
-} from "../shared/Record";
-import { useState } from "react";
-import { ChevronRight } from "lucide-react";
-import {
   useApp,
+  useRecord,
   Avatar,
   Logo,
   LinkTo,
   Choice,
   Field,
   Empty,
-} from "../shared/ui";
-import {
   states,
   money,
   fmt,
   today,
-  DB,
+  type DB,
   infraCost,
   total,
-} from "../shared/data";
+} from "../shared";
 export function createProject(
   d: DB,
   client: number,
@@ -181,8 +178,9 @@ export function CloudView() {
   );
 }
 export function ProjectForm() {
-  const { db, id, admin, open, update, close } = useApp(),
-    p = db.projects[id];
+  const { db, admin, open, update } = useApp();
+  const { id, close } = useRecord();
+  const p = db.projects[id];
   const [client, set] = useState(0);
   const [amount, price] = useState(0),
     [due, schedule] = useState("2026-12-30");

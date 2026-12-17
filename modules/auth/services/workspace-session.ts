@@ -1,4 +1,4 @@
-import type { DB } from "../../shared/data";
+import type { DB } from "../../shared";
 import type { GoogleUser } from "../types";
 
 type Options = {

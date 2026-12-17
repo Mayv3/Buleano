@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { signIn } from "next-auth/react";
-import { Brand, Field } from "../../shared/ui";
-import { ThemeButton } from "../../shared/Theme";
+import { Brand, Field, ThemeButton } from "../../shared";
 
 type Props = {
   oauth: boolean;

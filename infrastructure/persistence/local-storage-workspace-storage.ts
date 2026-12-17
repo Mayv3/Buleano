@@ -1,4 +1,4 @@
-import type { DB } from "../../modules/shared/data";
+import type { DB } from "../../modules/shared";
 import type { WorkspaceStorage } from "../../modules/workspace/contracts/workspace-storage";
 
 export const localStorageWorkspaceStorage: WorkspaceStorage = {

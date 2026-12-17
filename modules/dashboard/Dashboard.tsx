@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { DB, date, fmt, today, money, total } from "../shared/data";
-import { useApp, Empty } from "../shared/ui";
-import Projects from "../projects/Projects";
+import {
+  type DB,
+  date,
+  fmt,
+  today,
+  money,
+  total,
+  useApp,
+  Empty,
+} from "../shared";
+import Projects from "../projects";
 export function tasks(d: DB, uid: number) {
   const admin = d.users[uid].role === 0;
   const list = d.payments.flatMap((p, i) =>

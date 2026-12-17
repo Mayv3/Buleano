@@ -1,11 +1,11 @@
 import { CalendarDays, ChevronDown, Plus } from "lucide-react";
 
-import SectionArt from "../../shared/SectionArt";
-import Dashboard from "../../dashboard/Dashboard";
-import CRM from "../../crm/CRM";
-import Projects, { CloudView } from "../../projects/Projects";
-import Finance from "../../finance/Finance";
-import Team from "../../team/Team";
+import { SectionArt } from "../../shared";
+import Dashboard from "../../dashboard";
+import CRM from "../../crm";
+import Projects, { CloudView } from "../../projects";
+import Finance from "../../finance";
+import Team from "../../team";
 
 type Props = {
   page: string;

@@ -7,10 +7,7 @@ export const Context = createContext({
   uid: 0,
   go: (page: string) => {},
   open: (modal: string, id?: number) => {},
-  close: () => {},
   toast: (msg: string) => {},
-  id: -1,
-  modal: "",
 });
 export function useApp() {
   const a = useContext(Context);

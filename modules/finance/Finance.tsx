@@ -1,7 +1,22 @@
-import { RecordLayout, Actions, SummaryLine } from "../shared/Record";
 import { useState } from "react";
-import { useApp, Field, Wa, Choice, Avatar, Empty } from "../shared/ui";
-import { total, credit, fmt, money, today, infraCost } from "../shared/data";
+import {
+  RecordLayout,
+  Actions,
+  SummaryLine,
+  useApp,
+  useRecord,
+  Field,
+  Wa,
+  Choice,
+  Avatar,
+  Empty,
+  total,
+  credit,
+  fmt,
+  money,
+  today,
+  infraCost,
+} from "../shared";
 export default function Finance({ page }: { page: string }) {
   const { db, update, open, uid, admin } = useApp(),
     [filter, set] = useState(0),
@@ -266,8 +281,9 @@ export default function Finance({ page }: { page: string }) {
   );
 }
 export function PaymentForm() {
-  const { db, modal, id, close, update } = useApp(),
-    p = modal === "Nuevo cobro" ? undefined : db.payments[id];
+  const { db, update } = useApp();
+  const { modal, id, close } = useRecord();
+  const p = modal === "Nuevo cobro" ? undefined : db.payments[id];
   const [project, set] = useState(p?.project ?? Math.max(0, id)),
     client = db.clients[db.projects[project].client];
   const [amount, setAmount] = useState(p?.amount ?? 0);

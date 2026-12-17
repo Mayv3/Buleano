@@ -1,7 +1,5 @@
 import { Bell, ChevronRight, PanelLeft } from "lucide-react";
-import { Avatar } from "../../shared/ui";
-import { ThemeButton } from "../../shared/Theme";
-import SearchMenu from "../../shared/SearchMenu";
+import { Avatar, SearchMenu, ThemeButton } from "../../shared";
 
 type Props = {
   page: string;

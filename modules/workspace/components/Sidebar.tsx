@@ -1,5 +1,5 @@
 import { ChevronsUpDown } from "lucide-react";
-import { Avatar, Brand } from "../../shared/ui";
+import { Avatar, Brand } from "../../shared";
 
 type NavItem = readonly [string, string, string];
 

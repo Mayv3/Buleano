@@ -2,19 +2,18 @@
 import { useState, useEffect, useLayoutEffect } from "react";
 import { signOut } from "next-auth/react";
 import gsap from "gsap";
-import { roles } from "./shared/data";
-import { Context } from "./shared/ui";
-import { tasks } from "./dashboard/Dashboard";
-import { localStorageWorkspaceStorage } from "../infrastructure/persistence/local-storage-workspace-storage";
-import type { GoogleUser } from "./auth";
-import { useWorkspaceData } from "./workspace/hooks/useWorkspaceData";
-import { useWorkspaceNavigation } from "./workspace/hooks/useWorkspaceNavigation";
-import { LoginScreen } from "./workspace/components/LoginScreen";
-import { Sidebar } from "./workspace/components/Sidebar";
-import { Header } from "./workspace/components/Header";
-import { PageRenderer } from "./workspace/components/PageRenderer";
-import { RecordStack } from "./workspace/components/RecordStack";
-import { WorkspaceDialogs } from "./workspace/components/WorkspaceDialogs";
+import { roles, Context } from "../shared";
+import { tasks } from "../dashboard";
+import { localStorageWorkspaceStorage } from "../../infrastructure/persistence/local-storage-workspace-storage";
+import type { GoogleUser } from "../auth";
+import { useWorkspaceData } from "./hooks/useWorkspaceData";
+import { useWorkspaceNavigation } from "./hooks/useWorkspaceNavigation";
+import { LoginScreen } from "./components/LoginScreen";
+import { Sidebar } from "./components/Sidebar";
+import { Header } from "./components/Header";
+import { PageRenderer } from "./components/PageRenderer";
+import { RecordStack } from "./components/RecordStack";
+import { WorkspaceDialogs } from "./components/WorkspaceDialogs";
 const nav = [
   ["Principal", "Resumen", "012"],
   ["", "CRM", "01"],
@@ -142,9 +141,7 @@ export default function Workspace({ oauth, google }: Props) {
     .slice(0, 5)
     .filter((_, i) => admin || i < 2);
   return (
-    <Context.Provider
-      value={{ db, uid, update, open, close, go, id: -1, modal, toast }}
-    >
+    <Context.Provider value={{ db, uid, update, open, go, toast }}>
       {!me ? (
         <LoginScreen
           oauth={oauth}

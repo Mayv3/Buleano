@@ -1,14 +1,27 @@
+import { useState } from "react";
 import {
   RecordLayout,
   Actions,
   ClientInfo,
   SummaryLine,
-} from "../shared/Record";
-import { useState } from "react";
-import { useApp, Logo, Avatar, Choice, Field, Wa, Empty } from "../shared/ui";
-import { today, stages, sources, money, fmt, total } from "../shared/data";
-import { createProject } from "../projects/Projects";
-import SearchMenu, { normalize } from "../shared/SearchMenu";
+  useApp,
+  useRecord,
+  Logo,
+  Avatar,
+  Choice,
+  Field,
+  Wa,
+  Empty,
+  SearchMenu,
+  normalize,
+  today,
+  stages,
+  sources,
+  money,
+  fmt,
+  total,
+} from "../shared";
+import { createProject } from "../projects";
 
 export default function CRM({ clients }: { clients: boolean }) {
   const { db, admin, uid, open, update, toast } = useApp();
@@ -220,10 +233,11 @@ export default function CRM({ clients }: { clients: boolean }) {
 }
 
 export function CommercialForm() {
-  const { db, id, modal, uid, admin, open, update, close } = useApp(),
-    client = modal.includes("cliente");
-  const lead = client ? undefined : db.leads[id],
-    c = client ? db.clients[id] : undefined;
+  const { db, uid, admin, open, update } = useApp();
+  const { id, modal, close } = useRecord();
+  const client = modal.includes("cliente");
+  const lead = client ? undefined : db.leads[id];
+  const c = client ? db.clients[id] : undefined;
   const [index, set] = useState(
     lead?.client ??
       (id >= 0 && !client

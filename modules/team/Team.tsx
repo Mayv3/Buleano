@@ -1,8 +1,12 @@
-import { RecordLayout, Actions } from "../shared/Record";
-import ShopArt from "./ShopArt";
-import { useState } from "react";
-import { useApp, Avatar, Field, Choice, Wa } from "../shared/ui";
 import {
+  RecordLayout,
+  Actions,
+  useApp,
+  useRecord,
+  Avatar,
+  Field,
+  Choice,
+  Wa,
   roles,
   money,
   stages,
@@ -10,9 +14,11 @@ import {
   today,
   total,
   initial,
-} from "../shared/data";
+} from "../shared";
+import ShopArt from "./ShopArt";
+import { useState } from "react";
 export default function Team({ page }: { page: string }) {
-  const { db, uid, update, open, close, go, id, toast } = useApp(),
+  const { db, uid, update, open, go } = useApp(),
     [index, set] = useState(0),
     [type, select] = useState(0);
   if (page === "Recursos")
@@ -199,79 +205,6 @@ export default function Team({ page }: { page: string }) {
         </button>
       </form>
     );
-  if (
-    page === "Nuevo usuario" ||
-    page === "Nuevo vendedor" ||
-    page === "Editar usuario"
-  ) {
-    const u = db.users[id];
-    const role = u?.role ?? (page === "Nuevo vendedor" ? 1 : index);
-    return (
-      <RecordLayout
-        art={role === 1 ? "Vendedores" : "Configuración"}
-        title={u?.name}
-        context={
-          <>
-            <h2>{roles[role]}</h2>
-            <p>
-              {
-                [
-                  "Acceso completo a los proyectos, las finanzas y la configuración.",
-                  "Puede gestionar sus clientes y oportunidades, consultar recursos y revisar sus comisiones.",
-                  "Puede consultar los datos técnicos de los proyectos asignados y actualizar su estado.",
-                ][role]
-              }
-            </p>
-          </>
-        }
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget),
-              email = String(f.get("email"));
-            if (db.users.some((v, i) => i !== id && v.email === email)) {
-              toast("Ese correo ya está registrado");
-              return;
-            }
-            update((d) => {
-              d.users[u ? id : d.users.length] = {
-                name: String(f.get("name")),
-                email,
-                role: u?.role ?? Number(f.get("role") || 1),
-              };
-            });
-            close();
-          }}
-        >
-          <Field label="Nombre">
-            <input required name="name" defaultValue={u?.name} />
-          </Field>
-          <Field label="Correo">
-            <input required type="email" name="email" defaultValue={u?.email} />
-          </Field>
-          {page === "Nuevo usuario" && (
-            <Field label="Rol">
-              <select
-                name="role"
-                value={role}
-                onChange={(e) => set(+e.target.value)}
-              >
-                {roles.map((r, i) => (
-                  <option key={r} value={i}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
-          <Actions>
-            <button className="primary">Guardar</button>
-          </Actions>
-        </form>
-      </RecordLayout>
-    );
-  }
   return (
     <>
       <div className="card stack">
@@ -347,5 +280,79 @@ export default function Team({ page }: { page: string }) {
         </button>
       )}
     </>
+  );
+}
+
+export function UserForm({ page }: { page: string }) {
+  const { db, update, toast } = useApp();
+  const { id, close } = useRecord();
+  const [index, set] = useState(0);
+  const u = db.users[id];
+  const role = u?.role ?? (page === "Nuevo vendedor" ? 1 : index);
+
+  return (
+    <RecordLayout
+      art={role === 1 ? "Vendedores" : "Configuración"}
+      title={u?.name}
+      context={
+        <>
+          <h2>{roles[role]}</h2>
+          <p>
+            {
+              [
+                "Acceso completo a los proyectos, las finanzas y la configuración.",
+                "Puede gestionar sus clientes y oportunidades, consultar recursos y revisar sus comisiones.",
+                "Puede consultar los datos técnicos de los proyectos asignados y actualizar su estado.",
+              ][role]
+            }
+          </p>
+        </>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget),
+            email = String(f.get("email"));
+          if (db.users.some((v, i) => i !== id && v.email === email)) {
+            toast("Ese correo ya está registrado");
+            return;
+          }
+          update((d) => {
+            d.users[u ? id : d.users.length] = {
+              name: String(f.get("name")),
+              email,
+              role: u?.role ?? Number(f.get("role") || 1),
+            };
+          });
+          close();
+        }}
+      >
+        <Field label="Nombre">
+          <input required name="name" defaultValue={u?.name} />
+        </Field>
+        <Field label="Correo">
+          <input required type="email" name="email" defaultValue={u?.email} />
+        </Field>
+        {page === "Nuevo usuario" && (
+          <Field label="Rol">
+            <select
+              name="role"
+              value={role}
+              onChange={(e) => set(+e.target.value)}
+            >
+              {roles.map((r, i) => (
+                <option key={r} value={i}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Actions>
+          <button className="primary">Guardar</button>
+        </Actions>
+      </form>
+    </RecordLayout>
   );
 }

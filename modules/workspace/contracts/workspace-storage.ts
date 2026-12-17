@@ -1,4 +1,4 @@
-import type { DB } from "../../shared/data";
+import type { DB } from "../../shared";
 
 export type WorkspaceStorage = {
   loadWorkspace(key: string): DB | null;

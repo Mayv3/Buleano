@@ -1,10 +1,9 @@
 import { ArrowLeft } from "lucide-react";
-import type { DB } from "../../shared/data";
-import { Context } from "../../shared/ui";
-import { CommercialForm } from "../../crm/CRM";
-import { ProjectForm } from "../../projects/Projects";
-import { PaymentForm } from "../../finance/Finance";
-import Team from "../../team/Team";
+import { Context, RecordProvider, type DB } from "../../shared";
+import { CommercialForm } from "../../crm";
+import { ProjectForm } from "../../projects";
+import { PaymentForm } from "../../finance";
+import { UserForm } from "../../team";
 
 type RecordEntry = { name: string; id: number; scroll: number };
 
@@ -41,7 +40,7 @@ function RecordForm({ name }: { name: string }) {
     return <CommercialForm />;
   }
 
-  return <Team page={name} />;
+  return <UserForm page={name} />;
 }
 
 export function RecordStack({
@@ -58,32 +57,26 @@ export function RecordStack({
   return (
     <>
       {records.map(({ name, id }, index) => (
-        <Context.Provider
+        <RecordProvider
           key={index + name + id}
-          value={{
-            db,
-            uid,
-            update,
-            open,
-            close: back,
-            go,
-            id,
-            modal: name,
-            toast,
-          }}
+          id={id}
+          modal={name}
+          close={back}
         >
-          <main
-            className="record"
-            hidden={index !== records.length - 1}
-            aria-label={name}
-          >
-            <button type="button" className="return" onClick={back}>
-              <ArrowLeft size={16} />
-              {getReturnLabel(records, index, page)}
-            </button>
-            <RecordForm name={name} />
-          </main>
-        </Context.Provider>
+          <Context.Provider value={{ db, uid, update, open, go, toast }}>
+            <main
+              className="record"
+              hidden={index !== records.length - 1}
+              aria-label={name}
+            >
+              <button type="button" className="return" onClick={back}>
+                <ArrowLeft size={16} />
+                {getReturnLabel(records, index, page)}
+              </button>
+              <RecordForm name={name} />
+            </main>
+          </Context.Provider>
+        </RecordProvider>
       ))}
     </>
   );

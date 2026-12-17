@@ -1,9 +1,8 @@
 import type { RefObject } from "react";
 import { Check, LogOut, Plus, X } from "lucide-react";
 import type { GoogleUser } from "../../auth";
-import { roles, type DB } from "../../shared/data";
-import { Avatar } from "../../shared/ui";
-import { Tasks } from "../../dashboard/Dashboard";
+import { Avatar, roles, type DB } from "../../shared";
+import { Tasks } from "../../dashboard";
 
 type Props = {
   dialog: RefObject<HTMLDialogElement | null>;
