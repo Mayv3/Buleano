@@ -26,6 +26,9 @@ import CRM, { CommercialForm } from "./crm/CRM";
 import Projects, { ProjectForm, CloudView } from "./projects/Projects";
 import Finance, { PaymentForm } from "./finance/Finance";
 import Team from "./team/Team";
+import { localStorageWorkspaceStorage } from "../infrastructure/persistence/local-storage-workspace-storage";
+import { resolveWorkspaceSession } from "./auth/services/workspace-session";
+import type { GoogleUser } from "./auth/types";
 const nav = [
   ["Principal", "Resumen", "012"],
   ["", "CRM", "01"],
@@ -51,7 +54,7 @@ const actions: Record<string, string> = {
 };
 type Props = {
   oauth: boolean;
-  google: { email: string; name: string; admin: boolean } | null;
+  google: GoogleUser | null;
 };
 export default function Workspace({ oauth, google }: Props) {
   const [db, setDB] = useState(initial),
@@ -71,31 +74,22 @@ export default function Workspace({ oauth, google }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const key = "buleano-1-" + (google?.email || "demo");
   useEffect(() => {
-    let d: DB =
-      JSON.parse(localStorage.getItem(key) || "null") ||
-      structuredClone(initial);
-    let u = Number(localStorage.getItem("profile") ?? (oauth ? -1 : 0));
-    if (!google && (oauth || new URLSearchParams(location.search).has("login")))
-      u = -1;
-    if (google) {
-      u = d.users.findIndex((a) => a.email === google.email);
-      if (u < 0)
-        u =
-          d.users.push({
-            name: google.name,
-            email: google.email,
-            role: google.admin ? 0 : 1,
-          }) - 1;
-      d.users[u].role = google.admin ? 0 : 1;
-    }
-    setDB(d);
-    user(d.users[u] ? u : -1);
+    const stored = localStorageWorkspaceStorage.loadWorkspace(key);
+    const d: DB = stored || structuredClone(initial);
+    const session = resolveWorkspaceSession(d, {
+      oauth,
+      google,
+      storedProfile: localStorageWorkspaceStorage.loadProfile(oauth ? -1 : 0),
+      loginRequested: new URLSearchParams(location.search).has("login"),
+    });
+    setDB(session.db);
+    user(session.uid);
     init(true);
   }, []);
   useEffect(() => {
     if (ready) {
-      localStorage.setItem(key, JSON.stringify(db));
-      if (!google) localStorage.setItem("profile", String(uid));
+      localStorageWorkspaceStorage.saveWorkspace(key, db);
+      if (!google) localStorageWorkspaceStorage.saveProfile(uid);
     }
   }, [db, uid, ready]);
   useEffect(() => {
