@@ -1,19 +1,34 @@
 ﻿import { createContext, useContext } from "react";
 import { ArrowRight } from "lucide-react";
-import { DB, initial } from "./data";
-export const Context = createContext({
-  db: initial,
-  update: (change: (db: DB) => void, msg?: string) => {},
-  uid: 0,
-  go: (page: string) => {},
-  open: (modal: string, id?: number) => {},
-  toast: (msg: string) => {},
-});
+import { ROLE } from "../auth";
+import type { WorkspaceData } from "../workspace";
+import type { DialogId, PageId, RecordKind } from "./navigation";
+
+export type AppContextValue = {
+  db: WorkspaceData;
+  update: (change: (db: WorkspaceData) => void, message?: string) => void;
+  uid: number;
+  go: (page: PageId) => void;
+  openRecord: (kind: RecordKind, id?: number) => void;
+  openDialog: (dialogId: DialogId) => void;
+  toast: (message: string) => void;
+  resetDemo: () => void;
+};
+
+const Context = createContext<AppContextValue | null>(null);
+
 export function useApp() {
-  const a = useContext(Context);
-  const role = a.db.users[a.uid].role;
-  return { ...a, role, admin: role === 0 };
+  const app = useContext(Context);
+  if (!app) {
+    throw new Error("useApp debe usarse dentro de Context.Provider");
+  }
+  const user = app.db.users[app.uid];
+  if (!user) {
+    throw new Error("No hay un usuario activo en el contexto de la aplicación");
+  }
+  return { ...app, role: user.role, admin: user.role === ROLE.admin };
 }
+
 export function Brand() {
   return (
     <div className="brand">
@@ -22,12 +37,12 @@ export function Brand() {
     </div>
   );
 }
+
 export function Avatar({ i }: { i: number }) {
   return <img className="avatar" src={"/" + (i % 6) + ".jpg"} alt="" />;
 }
-export function Logo({ i }: { i: number }) {
-  const { db } = useApp();
-  const name = db.clients[i]?.name ?? "";
+
+export function Logo({ i, name = "" }: { i: number; name?: string }) {
   return (
     <span
       className="logo"
@@ -52,7 +67,8 @@ export function Logo({ i }: { i: number }) {
     </span>
   );
 }
-export function LinkTo({ page }: { page: string }) {
+
+export function LinkTo({ page }: { page: PageId }) {
   const { go } = useApp();
   return (
     <button className="link" onClick={() => go(page)}>
@@ -60,6 +76,7 @@ export function LinkTo({ page }: { page: string }) {
     </button>
   );
 }
+
 export function Field({
   label,
   children,
@@ -74,6 +91,7 @@ export function Field({
     </label>
   );
 }
+
 export function Choice({
   list,
   value,
@@ -85,17 +103,19 @@ export function Choice({
 }) {
   return (
     <select value={value} onChange={(e) => set(+e.target.value)}>
-      {list.map((x, i) => (
-        <option key={i} value={i}>
-          {x}
+      {list.map((option, index) => (
+        <option key={index} value={index}>
+          {option}
         </option>
       ))}
     </select>
   );
 }
+
 export function Empty() {
   return <p className="empty">Sin registros para mostrar</p>;
 }
+
 export function Wa({
   phone = "5491154683595",
   msg,
@@ -119,3 +139,5 @@ export function Wa({
     </a>
   );
 }
+
+export { Context };

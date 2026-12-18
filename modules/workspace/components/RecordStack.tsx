@@ -1,81 +1,115 @@
 import { ArrowLeft } from "lucide-react";
-import { Context, RecordProvider, type DB } from "../../shared";
-import { CommercialForm } from "../../crm";
+import type { PageId } from "../../shared";
+import {
+  RecordProvider,
+  useRecord,
+} from "../../shared";
+import { ClientForm, OpportunityForm } from "../../crm";
 import { ProjectForm } from "../../projects";
 import { PaymentForm } from "../../finance";
 import { UserForm } from "../../team";
-
-type RecordEntry = { name: string; id: number; scroll: number };
+import {
+  PAGE_LABELS,
+  RECORD_LABELS,
+  type RecordEntry,
+} from "../navigation";
 
 type Props = {
   records: RecordEntry[];
-  page: string;
-  db: DB;
-  uid: number;
-  update: (change: (db: DB) => void, message?: string) => void;
-  open: (name: string, id?: number) => void;
+  page: PageId;
   back: () => void;
-  go: (page: string) => void;
-  toast: (message: string) => void;
 };
 
-function getReturnLabel(records: RecordEntry[], index: number, page: string) {
+function getReturnLabel(records: RecordEntry[], index: number, page: PageId) {
   if (index === 0) {
-    return page === "CRM" ? "Volver al CRM" : "Volver a " + page;
+    return page === "crm"
+      ? "Volver al CRM"
+      : "Volver a " + PAGE_LABELS[page];
   }
 
-  const previousName = records[index - 1].name;
-
-  if (previousName.includes("proyecto")) return "Volver al proyecto";
-  if (previousName.includes("oportunidad"))
+  const previous = records[index - 1];
+  if (
+    previous.kind === "newProject" ||
+    previous.kind === "projectDetails"
+  ) {
+    return "Volver al proyecto";
+  }
+  if (
+    previous.kind === "newOpportunity" ||
+    previous.kind === "editOpportunity"
+  ) {
     return "Volver a la oportunidad";
-
+  }
   return "Volver";
 }
 
-function RecordForm({ name }: { name: string }) {
-  if (name.includes("proyecto")) return <ProjectForm />;
-  if (name.includes("cobro")) return <PaymentForm />;
-  if (name.includes("cliente") || name.includes("oportunidad")) {
-    return <CommercialForm />;
+function RecordForm({ kind }: { kind: RecordEntry["kind"] }) {
+  switch (kind) {
+    case "newClient":
+    case "clientDetails":
+      return <ClientForm />;
+    case "newOpportunity":
+    case "editOpportunity":
+      return <OpportunityForm />;
+    case "newProject":
+    case "projectDetails":
+      return <ProjectForm />;
+    case "newPayment":
+    case "paymentDetails":
+      return <PaymentForm />;
+    case "newSeller":
+    case "editUser":
+    case "newUser":
+      return <UserForm />;
   }
-
-  return <UserForm page={name} />;
 }
 
-export function RecordStack({
+function RecordView({
+  record,
+  index,
   records,
   page,
-  db,
-  uid,
-  update,
-  open,
-  back,
-  go,
-  toast,
-}: Props) {
+}: {
+  record: RecordEntry;
+  index: number;
+  records: RecordEntry[];
+  page: PageId;
+}) {
+  const { close } = useRecord();
+  const label = RECORD_LABELS[record.kind];
+
+  return (
+    <main
+      className="record"
+      hidden={index !== records.length - 1}
+      aria-label={label}
+    >
+      <button type="button" className="return" onClick={close}>
+        <ArrowLeft size={16} />
+        {getReturnLabel(records, index, page)}
+      </button>
+      <RecordForm kind={record.kind} />
+    </main>
+  );
+}
+
+export function RecordStack({ records, page, back }: Props) {
   return (
     <>
-      {records.map(({ name, id }, index) => (
+      {records.map((record, index) => (
         <RecordProvider
-          key={index + name + id}
-          id={id}
-          modal={name}
+          key={`${record.kind}-${record.id}-${index}`}
+          id={record.id}
+          kind={record.kind}
+          defaultTitle={RECORD_LABELS[record.kind]}
           close={back}
         >
-          <Context.Provider value={{ db, uid, update, open, go, toast }}>
-            <main
-              className="record"
-              hidden={index !== records.length - 1}
-              aria-label={name}
-            >
-              <button type="button" className="return" onClick={back}>
-                <ArrowLeft size={16} />
-                {getReturnLabel(records, index, page)}
-              </button>
-              <RecordForm name={name} />
-            </main>
-          </Context.Provider>
+          <RecordView
+            record={record}
+            index={index}
+            records={records}
+            page={page}
+          />
         </RecordProvider>
       ))}
     </>

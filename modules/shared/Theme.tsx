@@ -3,7 +3,12 @@
 import { createContext, useContext, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-const ThemeContext = createContext({ dark: false, toggle: () => {} });
+type ThemeContextValue = {
+  dark: boolean;
+  toggle: () => void;
+};
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({
   initialDark,
@@ -28,7 +33,11 @@ export function ThemeProvider({
 }
 
 export function ThemeButton() {
-  const { dark, toggle } = useContext(ThemeContext);
+  const value = useContext(ThemeContext);
+  if (!value) {
+    throw new Error("ThemeButton debe usarse dentro de ThemeProvider");
+  }
+  const { dark, toggle } = value;
   const label = dark ? "Activar tema claro" : "Activar tema oscuro";
   return (
     <button

@@ -1,30 +1,34 @@
 import type { RefObject } from "react";
 import { Check, LogOut, Plus, X } from "lucide-react";
-import type { GoogleUser } from "../../auth";
-import { Avatar, roles, type DB } from "../../shared";
+import type { GoogleUser, User } from "../../auth";
+import { roles } from "../../auth";
+import { Avatar } from "../../shared";
+import type { DialogId, RecordKind } from "../../shared";
 import { Tasks } from "../../dashboard";
+import type { WorkspaceData } from "../contracts/workspace-data";
+import { RECORD_LABELS } from "../navigation";
 
 type Props = {
-  dialog: RefObject<HTMLDialogElement | null>;
-  modal: string;
-  overlay: string;
-  close: () => void;
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  dialog: DialogId | null;
+  dialogTitle: string;
+  closeDialog: () => void;
   msg: string;
-  db: DB;
+  db: WorkspaceData;
   uid: number;
   google: GoogleUser | null;
-  me: DB["users"][number] | undefined;
+  me: User | undefined;
   login: (id: number) => void;
   logout: () => void;
-  open: (name: string) => void;
-  create: string[];
+  openRecord: (kind: RecordKind, id?: number) => void;
+  create: RecordKind[];
 };
 
 export function WorkspaceDialogs({
+  dialogRef,
   dialog,
-  modal,
-  overlay,
-  close,
+  dialogTitle,
+  closeDialog,
   msg,
   db,
   uid,
@@ -32,32 +36,36 @@ export function WorkspaceDialogs({
   me,
   login,
   logout,
-  open,
+  openRecord,
   create,
 }: Props) {
-  const isProfileModal =
-    modal === "Acceso de demostración" || modal === "Mi cuenta";
-  const isCreateModal = modal === "Crear nuevo";
-  const isNextStepsModal = modal === "Próximos pasos";
+  const overlay = dialog !== null && dialog !== "register";
+  const isProfileModal = dialog === "account" || dialog === "demoAccess";
+  const isCreateModal = dialog === "createNew";
+  const isNextStepsModal = dialog === "nextSteps";
   const profileDescription =
-    modal === "Mi cuenta"
+    dialog === "account"
       ? "Cambiar perfil de demostración"
       : "Elegí un perfil ficticio para la demo. Las operaciones se guardan en este navegador.";
 
   return (
     <>
       <dialog
-        aria-label={modal}
-        ref={dialog}
-        onCancel={close}
-        onClick={(e) => {
-          if (e.target === dialog.current) close();
+        aria-label={dialogTitle}
+        ref={dialogRef}
+        onCancel={closeDialog}
+        onClick={(event) => {
+          if (event.target === dialogRef.current) closeDialog();
         }}
       >
-        <section key={modal}>
+        <section key={dialog ?? "closed"}>
           <div className="between">
-            <h2>{modal}</h2>
-            <button className="icon" aria-label="Cerrar" onClick={close}>
+            <h2>{dialogTitle}</h2>
+            <button
+              className="icon"
+              aria-label="Cerrar"
+              onClick={closeDialog}
+            >
               <X />
             </button>
           </div>
@@ -67,17 +75,17 @@ export function WorkspaceDialogs({
               {!google && (
                 <>
                   <p>{profileDescription}</p>
-                  {db.users.map((u, i) => (
+                  {db.users.map((user, index) => (
                     <button
-                      key={i}
+                      key={index}
                       className="item"
-                      aria-pressed={uid === i}
-                      onClick={() => login(i)}
+                      aria-pressed={uid === index}
+                      onClick={() => login(index)}
                     >
-                      <Avatar i={i} />
-                      {u.name}
-                      <small>{roles[u.role]}</small>
-                      {uid === i && <Check />}
+                      <Avatar i={index} />
+                      {user.name}
+                      <small>{roles[user.role]}</small>
+                      {uid === index && <Check />}
                     </button>
                   ))}
                 </>
@@ -92,10 +100,14 @@ export function WorkspaceDialogs({
           )}
 
           {isCreateModal &&
-            create.map((a) => (
-              <button key={a} className="item" onClick={() => open(a)}>
+            create.map((kind) => (
+              <button
+                key={kind}
+                className="item"
+                onClick={() => openRecord(kind)}
+              >
                 <Plus />
-                {a}
+                {RECORD_LABELS[kind]}
               </button>
             ))}
 

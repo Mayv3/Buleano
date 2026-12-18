@@ -1,14 +1,18 @@
 import { Bell, ChevronRight, PanelLeft } from "lucide-react";
-import { Avatar, SearchMenu, ThemeButton } from "../../shared";
+import { Avatar, ThemeButton } from "../../shared";
+import type { DialogId, PageId } from "../../shared";
+import { SearchMenu, type PageOption } from "../../search";
+import { stages } from "../../crm";
+import { PAGE_LABELS } from "../navigation";
 
 type Props = {
-  page: string;
-  pages: string[];
+  page: PageId;
+  pages: PageOption[];
   uid: number;
   count: number;
   menu: boolean;
   setMenu: (open: boolean) => void;
-  open: (name: string) => void;
+  openDialog: (dialogId: DialogId) => void;
 };
 
 export function Header({
@@ -18,7 +22,7 @@ export function Header({
   count,
   menu,
   setMenu,
-  open,
+  openDialog,
 }: Props) {
   return (
     <header>
@@ -32,19 +36,26 @@ export function Header({
       <i />
       <span>Espacio de trabajo</span>
       <ChevronRight />
-      <strong>{page}</strong>
+      <strong>{PAGE_LABELS[page]}</strong>
       <div className="grow" />
-      <SearchMenu key={page + uid} pages={pages} />
+      <SearchMenu
+        key={page + uid}
+        pages={pages}
+        leadStages={stages}
+      />
       <ThemeButton />
       <button
         className="icon bell"
         aria-label="Notificaciones"
-        onClick={() => open("Próximos pasos")}
+        onClick={() => openDialog("nextSteps")}
       >
         <Bell />
         {count > 0 && <em />}
       </button>
-      <button aria-label="Mi cuenta" onClick={() => open("Mi cuenta")}>
+      <button
+        aria-label="Mi cuenta"
+        onClick={() => openDialog("account")}
+      >
         <Avatar i={uid} />
       </button>
     </header>

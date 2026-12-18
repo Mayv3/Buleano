@@ -1,20 +1,30 @@
 import { CalendarDays, ChevronDown, Plus } from "lucide-react";
-
+import type { ReactNode } from "react";
+import { ROLE } from "../../auth";
+import type { Role } from "../../auth";
+import type { DialogId, PageId, RecordKind } from "../../shared";
 import { SectionArt } from "../../shared";
 import Dashboard from "../../dashboard";
 import CRM from "../../crm";
 import Projects, { CloudView } from "../../projects";
-import Finance from "../../finance";
-import Team from "../../team";
+import { Commissions, FinanceOverview, Payments } from "../../finance";
+import Team, {
+  Marketing,
+  McpAssistant,
+  Resources,
+  Settings,
+} from "../../team";
+import { PAGE_LABELS, RECORD_LABELS } from "../navigation";
 
 type Props = {
-  page: string;
-  role: number;
+  page: PageId;
+  role: Role | undefined;
   admin: boolean;
-  action: string | undefined;
+  action: RecordKind | undefined;
   period: number;
   setPeriod: (period: number) => void;
-  open: (name: string) => void;
+  openRecord: (kind: RecordKind, id?: number) => void;
+  openDialog: (dialogId: DialogId) => void;
 };
 
 export function PageRenderer({
@@ -24,105 +34,104 @@ export function PageRenderer({
   action,
   period,
   setPeriod,
-  open,
+  openRecord,
+  openDialog,
 }: Props) {
-  const isSummary = page === "Resumen";
+  const isSummary = page === "summary";
+  const pageLabel = PAGE_LABELS[page];
+  const actionLabel = action ? RECORD_LABELS[action] : "Nuevo";
 
   // Control para seleccionar el período del Dashboard.
   const dateControl = (
     <div className="date">
       <CalendarDays />
-
       <select
         aria-label="Período"
         value={period}
-        onChange={(e) => setPeriod(+e.target.value)}
+        onChange={(event) => setPeriod(+event.target.value)}
       >
         <option value="0">Este mes</option>
         <option value="1">Últimos 7 días</option>
         <option value="2">Este año</option>
       </select>
-
       <ChevronDown />
     </div>
   );
 
-  // Determina qué contenido mostrar según la página y el usuario.
-  function renderPageContent() {
+  function renderPageContent(): ReactNode {
     if (isSummary) {
-      if (admin) {
-        return <Dashboard period={period} />;
-      }
-
-      if (role === 1) {
+      if (admin) return <Dashboard period={period} />;
+      if (role === ROLE.seller) {
         return (
           <>
-            <Finance page="Comisiones" />
+            <Commissions />
             <h2>Mis oportunidades</h2>
             <CRM clients={false} />
           </>
         );
       }
-
       return <Projects />;
     }
 
     switch (page) {
-      case "CRM":
+      case "crm":
         return <CRM clients={false} />;
-
-      case "Clientes":
+      case "clients":
         return <CRM clients={true} />;
-
-      case "Proyectos":
+      case "projects":
         return <Projects />;
-
-      case "Infraestructura":
+      case "infrastructure":
         return <CloudView />;
-
-      case "Cobros":
-      case "Finanzas":
-      case "Comisiones":
-        return <Finance page={page} />;
-
-      default:
-        return <Team page={page} />;
+      case "payments":
+        return <Payments />;
+      case "finance":
+        return <FinanceOverview />;
+      case "commissions":
+        return <Commissions />;
+      case "marketing":
+        return <Marketing />;
+      case "resources":
+        return <Resources />;
+      case "mcpAssistant":
+        return <McpAssistant />;
+      case "sellers":
+        return <Team />;
+      case "settings":
+        return <Settings />;
     }
   }
 
   return (
     <>
-      {/* Encabezado */}
       <div
         className={isSummary ? "heading welcome" : "heading section-heading"}
       >
         {isSummary ? (
           <img className="desk" src="/estudio.svg" alt="" />
         ) : (
-          <SectionArt page={page} />
+          <SectionArt page={pageLabel} />
         )}
 
-        <h1>{isSummary ? "Resumen general" : page}</h1>
+        <h1>{isSummary ? "Resumen general" : pageLabel}</h1>
 
         <div className="row">
           {isSummary && admin && dateControl}
 
-          {role !== 2 && (action || isSummary) && (
+          {role !== ROLE.developer && (action || isSummary) && (
             <button
               className="primary"
-              onClick={() => open(action || "Crear nuevo")}
+              onClick={() =>
+                action ? openRecord(action) : openDialog("createNew")
+              }
             >
               <Plus />
-
-              {action || "Nuevo"}
-
+              {actionLabel}
               {isSummary && <ChevronDown size={15} />}
             </button>
           )}
         </div>
       </div>
 
-      {/* Contenido de la página */}
       {renderPageContent()}
     </>
   );

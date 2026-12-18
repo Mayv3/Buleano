@@ -1,10 +1,12 @@
-import type { DB } from "../../modules/shared";
-import type { WorkspaceStorage } from "../../modules/workspace/contracts/workspace-storage";
+import type {
+  WorkspaceData,
+  WorkspaceStorage,
+} from "../../modules/workspace";
 
 export const localStorageWorkspaceStorage: WorkspaceStorage = {
   loadWorkspace(key) {
     const stored = localStorage.getItem(key);
-    return stored ? (JSON.parse(stored) as DB) : null;
+    return stored ? (JSON.parse(stored) as WorkspaceData) : null;
   },
   saveWorkspace(key, db) {
     localStorage.setItem(key, JSON.stringify(db));

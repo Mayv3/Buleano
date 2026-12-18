@@ -1,3 +1,5 @@
+import type { Role } from "./roles";
+
 export type GoogleUser = {
   email: string;
   name: string;
@@ -7,4 +9,10 @@ export type GoogleUser = {
 export type AuthBootstrap = {
   oauth: boolean;
   google: GoogleUser | null;
+};
+
+export type User = {
+  name: string;
+  email: string;
+  role: Role;
 };

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { initial, type DB } from "../../shared";
-import { resolveWorkspaceSession, type GoogleUser } from "../../auth";
+import { ROLE, resolveWorkspaceSession, type GoogleUser } from "../../auth";
 import type { WorkspaceStorage } from "../contracts/workspace-storage";
+import type { WorkspaceData } from "../contracts/workspace-data";
+import { INITIAL_WORKSPACE_DATA } from "../demo-data";
 
 type Options = {
   oauth: boolean;
@@ -11,7 +12,7 @@ type Options = {
 };
 
 export function useWorkspaceData({ oauth, google, storage }: Options) {
-  const [db, setDB] = useState(initial);
+  const [db, setDB] = useState<WorkspaceData>(INITIAL_WORKSPACE_DATA);
   const [uid, setUid] = useState(oauth ? -1 : 0);
   const [msg, setMsg] = useState("");
   const [ready, setReady] = useState(false);
@@ -19,8 +20,8 @@ export function useWorkspaceData({ oauth, google, storage }: Options) {
 
   useEffect(() => {
     const stored = storage.loadWorkspace(key);
-    const d: DB = stored || structuredClone(initial);
-    const session = resolveWorkspaceSession(d, {
+    const initialData = stored || structuredClone(INITIAL_WORKSPACE_DATA);
+    const session = resolveWorkspaceSession(initialData, {
       oauth,
       google,
       storedProfile: storage.loadProfile(oauth ? -1 : 0),
@@ -40,21 +41,43 @@ export function useWorkspaceData({ oauth, google, storage }: Options) {
 
   useEffect(() => {
     if (msg) {
-      const t = setTimeout(() => setMsg(""), 3000);
-      return () => clearTimeout(t);
+      const timeout = setTimeout(() => setMsg(""), 3000);
+      return () => clearTimeout(timeout);
     }
   }, [msg]);
 
-  function update(change: (d: DB) => void, message = "Cambios guardados") {
-    const d = structuredClone(db);
-    change(d);
-    setDB(d);
+  function update(change: (d: WorkspaceData) => void, message = "Cambios guardados") {
+    const nextData = structuredClone(db);
+    change(nextData);
+    setDB(nextData);
     if (message) setMsg(message);
   }
 
-  const me = db.users[uid],
-    role = me?.role,
-    admin = role === 0;
+  function resetDemo() {
+    const extraUsers = db.users.slice(
+      INITIAL_WORKSPACE_DATA.users.length,
+      uid + 1,
+    );
+    const resetData = structuredClone(INITIAL_WORKSPACE_DATA);
+    resetData.users.push(...extraUsers);
+    setDB(resetData);
+    setMsg("Cambios guardados");
+  }
 
-  return { db, uid, setUid, update, msg, toast: setMsg, me, role, admin };
+  const me = db.users[uid];
+  const role = me?.role;
+  const admin = role === ROLE.admin;
+
+  return {
+    db,
+    uid,
+    setUid,
+    update,
+    resetDemo,
+    msg,
+    toast: setMsg,
+    me,
+    role,
+    admin,
+  };
 }

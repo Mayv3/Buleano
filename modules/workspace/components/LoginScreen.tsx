@@ -1,20 +1,21 @@
 import { ArrowRight } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { Brand, Field, ThemeButton } from "../../shared";
+import type { DialogId } from "../../shared";
 
 type Props = {
   oauth: boolean;
   registering: boolean;
-  onOpen: (name: string) => void;
-  onClose: () => void;
+  onOpenDialog: (dialogId: DialogId) => void;
+  onCloseDialog: () => void;
   onRegister: (form: FormData) => void;
 };
 
 export function LoginScreen({
   oauth,
   registering,
-  onOpen,
-  onClose,
+  onOpenDialog,
+  onCloseDialog,
   onRegister,
 }: Props) {
   function continueWithProvider() {
@@ -22,8 +23,7 @@ export function LoginScreen({
       signIn("google");
       return;
     }
-
-    onOpen("Acceso de demostración");
+    onOpenDialog("demoAccess");
   }
 
   return (
@@ -49,7 +49,11 @@ export function LoginScreen({
                 />
               </Field>
               <button className="primary">Crear cuenta demo</button>
-              <button type="button" className="cancel" onClick={onClose}>
+              <button
+                type="button"
+                className="cancel"
+                onClick={onCloseDialog}
+              >
                 Volver al ingreso
               </button>
             </form>
@@ -81,13 +85,13 @@ export function LoginScreen({
             </button>
             <button
               className="primary"
-              onClick={() => onOpen("Acceso de demostración")}
+              onClick={() => onOpenDialog("demoAccess")}
             >
               Explorar la demo <ArrowRight />
             </button>
             <button
               className="link"
-              onClick={() => onOpen("Registro gratuito")}
+              onClick={() => onOpenDialog("register")}
             >
               Registrarme como vendedor
             </button>

@@ -1,18 +1,19 @@
 import { ChevronsUpDown } from "lucide-react";
 import { Avatar, Brand } from "../../shared";
-
-type NavItem = readonly [string, string, string];
+import type { DialogId, PageId } from "../../shared";
+import type { NavItem } from "../navigation";
+import { PAGE_LABELS } from "../navigation";
 
 type Props = {
   items: readonly NavItem[];
-  page: string;
+  page: PageId;
   unpaidCount: number;
   uid: number;
   userName: string;
   roleLabel: string;
   admin: boolean;
-  go: (page: string) => void;
-  open: (name: string) => void;
+  go: (page: PageId) => void;
+  openDialog: (dialogId: DialogId) => void;
 };
 
 export function Sidebar({
@@ -24,22 +25,24 @@ export function Sidebar({
   roleLabel,
   admin,
   go,
-  open,
+  openDialog,
 }: Props) {
   return (
     <aside>
       <Brand />
       <nav>
-        {items.map(([group, p]) =>
-          p === "Configuración" ? null : (
-            <div key={p}>
-              {group && <small>{group}</small>}
+        {items.map((item) =>
+          item.page === "settings" ? null : (
+            <div key={item.page}>
+              {item.group && <small>{item.group}</small>}
               <button
-                aria-current={page === p ? "page" : undefined}
-                onClick={() => go(p)}
+                aria-current={page === item.page ? "page" : undefined}
+                onClick={() => go(item.page)}
               >
-                {p}
-                {p === "Cobros" && <sup aria-hidden="true">{unpaidCount}</sup>}
+                {item.label}
+                {item.page === "payments" && (
+                  <sup aria-hidden="true">{unpaidCount}</sup>
+                )}
               </button>
             </div>
           ),
@@ -48,13 +51,16 @@ export function Sidebar({
       {admin && (
         <button
           className="settings"
-          aria-current={page === "Configuración" ? "page" : undefined}
-          onClick={() => go("Configuración")}
+          aria-current={page === "settings" ? "page" : undefined}
+          onClick={() => go("settings")}
         >
-          Configuración
+          {PAGE_LABELS.settings}
         </button>
       )}
-      <button className="person" onClick={() => open("Mi cuenta")}>
+      <button
+        className="person"
+        onClick={() => openDialog("account")}
+      >
         <Avatar i={uid} />
         <span>
           {userName}

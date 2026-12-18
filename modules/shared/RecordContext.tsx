@@ -1,8 +1,10 @@
 import { createContext, useContext, type ReactNode } from "react";
+import type { RecordKind } from "./navigation";
 
 type RecordContextValue = {
   id: number;
-  modal: string;
+  kind: RecordKind;
+  defaultTitle: string;
   close: () => void;
 };
 
@@ -10,12 +12,13 @@ const RecordContext = createContext<RecordContextValue | null>(null);
 
 export function RecordProvider({
   id,
-  modal,
+  kind,
+  defaultTitle,
   close,
   children,
 }: RecordContextValue & { children: ReactNode }) {
   return (
-    <RecordContext.Provider value={{ id, modal, close }}>
+    <RecordContext.Provider value={{ id, kind, defaultTitle, close }}>
       {children}
     </RecordContext.Provider>
   );

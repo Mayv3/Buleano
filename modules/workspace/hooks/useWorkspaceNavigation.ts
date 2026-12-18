@@ -1,85 +1,92 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-
-const modalNames = [
-  "Registro gratuito",
-  "Mi cuenta",
-  "Acceso de demostración",
-  "Crear nuevo",
-  "Próximos pasos",
-];
+import type { DialogId, PageId, RecordKind } from "../../shared";
+import {
+  DIALOG_LABELS,
+  type RecordEntry,
+} from "../navigation";
 
 export function useWorkspaceNavigation() {
-  const [page, setPage] = useState("Resumen");
-  const [modal, setModal] = useState("");
-  const [records, setRecords] = useState<
-    { name: string; id: number; scroll: number }[]
-  >([]);
+  const [page, setPage] = useState<PageId>("summary");
+  const [dialog, setDialog] = useState<DialogId | null>(null);
+  const [records, setRecords] = useState<RecordEntry[]>([]);
   const [menu, setMenu] = useState(false);
-  const overlay = modal === "Registro gratuito" ? "" : modal;
   const returnY = useRef<number | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const shouldShowDialog = dialog !== null && dialog !== "register";
+  const dialogTitle = dialog ? DIALOG_LABELS[dialog] : "";
 
-  function open(name: string, i = -1) {
+  function openDialog(dialogId: DialogId) {
     setMenu(false);
-    if (modalNames.includes(name)) {
-      setModal(name);
-      return;
-    }
-    setModal("");
-    const entry = { name, id: i, scroll: window.scrollY };
-    const replace =
-      name === "Detalle del proyecto" &&
-      ["Nueva oportunidad", "Editar oportunidad", "Nuevo proyecto"].includes(
-        records.at(-1)?.name || "",
-      );
-    if (replace) entry.scroll = records[records.length - 1].scroll;
-    if (records.at(-1)?.name === name && records.at(-1)?.id === i) return;
-    setRecords((prev) => [...(replace ? prev.slice(0, -1) : prev), entry]);
+    setDialog(dialogId);
   }
 
-  function close() {
-    setModal("");
+  function openRecord(kind: RecordKind, id = -1) {
+    setMenu(false);
+    setDialog(null);
+    const previous = records.at(-1);
+    const entry: RecordEntry = { kind, id, scroll: window.scrollY };
+    const replacesPrevious =
+      kind === "projectDetails" &&
+      previous !== undefined &&
+      ["newOpportunity", "editOpportunity", "newProject"].includes(
+        previous.kind,
+      );
+    if (replacesPrevious && previous) entry.scroll = previous.scroll;
+    if (previous?.kind === kind && previous.id === id) return;
+    setRecords((current) => [
+      ...(replacesPrevious ? current.slice(0, -1) : current),
+      entry,
+    ]);
+  }
+
+  function closeDialog() {
+    setDialog(null);
   }
 
   function back() {
     returnY.current = records.at(-1)?.scroll ?? 0;
-    setRecords((prev) => prev.slice(0, -1));
+    setRecords((current) => current.slice(0, -1));
   }
 
-  function go(p: string) {
-    setPage(p);
+  function go(nextPage: PageId) {
+    setPage(nextPage);
     setMenu(false);
     setRecords([]);
-    close();
+    closeDialog();
     window.scrollTo(0, 0);
   }
 
   useLayoutEffect(() => {
     if (!records.length && returnY.current === null) return;
-    if (records.length)
+    if (records.length) {
       document
         .querySelector<HTMLElement>(".record:not([hidden]) h1")
         ?.focus({ preventScroll: true });
+    }
     window.scrollTo(0, returnY.current ?? 0);
     returnY.current = null;
   }, [records]);
 
   useEffect(() => {
-    if (overlay) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [overlay]);
+    if (shouldShowDialog) {
+      if (!dialogRef.current?.open) dialogRef.current?.showModal();
+    } else {
+      dialogRef.current?.close();
+    }
+  }, [shouldShowDialog]);
 
   return {
     page,
-    modal,
+    dialog,
+    dialogTitle,
     records,
     menu,
     setMenu,
-    overlay,
-    dialog,
-    open,
-    close,
+    dialogRef,
+    openDialog,
+    openRecord,
+    closeDialog,
     back,
     go,
   };
