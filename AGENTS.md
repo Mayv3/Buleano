@@ -24,7 +24,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Mantener `app/` en la raíz del proyecto y las rutas de Next.js en `app/`.
 - No cambiar textos visibles, estilos, diseño, reglas de negocio, permisos, validaciones, estructuras persistidas ni claves de almacenamiento sin una tarea explícita que lo pida.
 - No agregar dependencias, tecnologías, capas ni módulos nuevos sin justificación concreta y autorización. Preferir refactorizar lo existente.
-- No hacer commits salvo pedido explícito. Si se pide una refactorización, dejar los cambios en el working tree para revisión del usuario.
+- No hacer commits salvo pedido explícito o acuerdo de commits por fase. Si se pide una refactorización sin commits acordados, dejar los cambios en el working tree para revisión del usuario.
+- El rediseño del CRM avanza por fases pequeñas, con un commit por fase aprobada; no mezclar en un mismo commit refactorizaciones sin cambio de comportamiento con cambios de producto.
 - Antes de tocar APIs, convenciones o estructura de Next.js, leer la documentación local indicada en los bloques de Next.js de arriba.
 - Ejecutar validaciones reales y reportar el resultado; no afirmar que algo pasa sin correrlo.
 
@@ -81,11 +82,21 @@ Solo contiene piezas verdaderamente transversales:
 
 No volver a agregar aquí tipos de dominio, reglas de negocio, datos semilla ni componentes específicos de una pantalla.
 
+### Capas de dominio, aplicación, UI y datos
+
+- **Dominio**: tipos, constantes, políticas de permisos, selectores y comandos puros. No importa React, DOM, `localStorage` ni realiza llamadas de red. Recibe actor, fecha y datos explícitos para poder probarse sin la UI.
+- **Aplicación**: acciones y hooks de casos de uso. Validan el actor, ejecutan comandos de dominio, realizan una única actualización persistente y registran eventos. No contienen JSX ni estilos.
+- **UI**: componentes, formularios y estado visual local. Renderizan, llaman acciones de aplicación y leen selectores; no mutan `WorkspaceData`, no resuelven permisos ni reglas de negocio y no acceden a `localStorage` ni a APIs externas.
+- **Datos/API**: `infrastructure/` y `hooks/useWorkspaceData.ts` son la única frontera de persistencia. Hoy implementan `localStorage`; cuando exista backend, las llamadas HTTP se encapsulan en un adaptador de `WorkspaceStorage`/repositorio sin cambiar UI ni dominio. No crear una capa HTTP ficticia mientras la demo no la necesite.
+- Las reglas de permisos se centralizan en funciones de dominio reutilizadas por UI, comandos y selectores. No crear un sistema de autorización paralelo.
+- Cada caso de uso tiene una acción de aplicación como punto de entrada; evitar que varios componentes repliquen la misma transición o validación.
+
 ### `infrastructure/`
 
 - Implementa persistencia y adaptadores técnicos.
 - `persistence/local-storage-workspace-storage.ts` implementa `WorkspaceStorage` y solo importa contratos de `modules/workspace` como tipos.
 - No debe contener UI, reglas de negocio ni acceso a estado de React.
+- Toda llamada a `localStorage` o a una API futura queda encapsulada aquí o en `hooks/useWorkspaceData.ts`; los componentes y el dominio no acceden directamente al almacenamiento ni a la red.
 
 ## Propiedad del dominio
 
@@ -100,6 +111,49 @@ No volver a agregar aquí tipos de dominio, reglas de negocio, datos semilla ni 
 | Navegación y etiquetas visibles | `modules/workspace` | `NAV_ITEMS`, `PAGE_LABELS`, `DIALOG_LABELS`, `RECORD_LABELS` |
 
 Regla: el dominio y sus reglas viven en el módulo dueño; `shared` solo puede consumir tipos por contrato cuando sea inevitable para el contexto global, y esos imports deben ser `import type`.
+
+El rediseño incremental del CRM ampliará la propiedad de `modules/crm` con `SellerLead`, `Opportunity`, `ProposalRequest`, `Proposal`, `ApprovalReport`, actividades y eventos; `modules/finance` incorporará el pago de seña asociado a una oportunidad y `modules/projects` el vínculo de desarrollo. Actualizar esta tabla cuando la fase correspondiente introduzca cada API.
+
+## CRM comercial
+
+Estas reglas rigen el rediseño incremental del CRM. Hasta que una fase esté implementada, no asumir que el código actual ya las cumple; cada fase debe actualizar dominio, acciones, UI, pruebas y este documento cuando corresponda.
+
+### Entidades y trazabilidad
+
+- `Client` es el contacto o empresa de Buleano; no es vendedor ni lead.
+- El vendedor es un `User` con `ROLE.seller`. No crear una colección `sellers` duplicada; usar proyecciones y selectores sobre `users` salvo que existan datos propios de perfil.
+- `SellerLead` es un lead privado del vendedor, con relevamiento, actividades y seguimiento. No aparece en el CRM de Buleano, clientes, búsqueda, métricas ni tareas de Buleano hasta que el vendedor confirme «Pedir propuesta a Buleano».
+- Al confirmar la derivación se crea de forma atómica una `Opportunity` y una `ProposalRequest`, junto con el evento de historial, conservando origen, trazabilidad y responsables. El lead queda marcado como derivado.
+- Las entidades comerciales nuevas usan IDs string estables. Las referencias legacy por índice se mantienen solo por compatibilidad.
+- El historial es append-only. Cada comando debe registrar su evento desde la primera implementación de la entidad, no dejarlo para una fase posterior.
+
+### Flujo comercial
+
+- Etapas de la oportunidad: `En relevamiento`, `Propuesta en preparación`, `Propuesta enviada`, `Aprobación informada`, `Pago de seña recibido` y `En desarrollo`; además de `Perdida`/`Cerrada`.
+- El vendedor no elige ni mueve etapas. Sus acciones puntuales disparan transiciones definidas por el dominio: pedir propuesta, responder consultas e informar la aprobación del cliente.
+- `Aprobación informada` se asigna cuando el vendedor informa que el cliente aprobó la propuesta; en oportunidades propias, Buleano registra el informe. Por ahora no se verifican aprobaciones: no crear `Propuesta aprobada`, `Aprobación verificada` ni un paso de verificación de aceptación.
+- Las consultas y respuestas entre Buleano y el vendedor tienen historial, adjuntos y pendiente de quién responde derivado del estado. La propuesta no se prepara mientras falte información.
+- Las propuestas tienen versiones, aprobación interna, envío registrado y reemplazo. La aprobación interna de Buleano no equivale a la aprobación informada por el vendedor.
+- La seña se habilita desde `Aprobación informada`. Buleano la registra con la acción visible "Confirmar pago de seña"; el comando de dominio debe ser idempotente y guardar origen y referencia externa para una futura integración con MercadoPago. La oportunidad pasa a `Pago de seña recibido`.
+- Desde `Pago de seña recibido`, Buleano usa "Enviar a desarrollo" para crear o vincular el proyecto mediante la API pública de Projects, registrar el vínculo de desarrollo y pasar a `En desarrollo`.
+- No crear un proyecto automáticamente al aprobar una venta. El proyecto se crea o vincula recién al enviar a desarrollo.
+- Solo Buleano confirma pagos. El vendedor nunca registra pagos ni señas.
+
+### Permisos del vendedor
+
+- Puede crear y editar su lead privado sin importes, pedir propuesta, responder consultas con adjuntos, informar la aprobación del cliente y ver las propuestas que Buleano le envió junto con el resumen de su oportunidad.
+- No puede mover etapas, editar una oportunidad derivada, cargar o modificar importes, precios, presupuestos, propuestas, pagos o comisiones, confirmar señas, enviar a desarrollo, crear proyectos, ver datos de otros vendedores ni ver notas internas.
+- El vendedor puede ver el importe de la propuesta que Buleano le envió, pero nunca carga ni modifica importes.
+- Los permisos se resuelven con políticas de dominio reutilizadas por UI, comandos y selectores; no duplicar chequeos `admin || seller === uid` en componentes.
+
+### Vista CRM
+
+- La vista principal del CRM es una lista/cola con filtros presentados como pestañas. No usar el tablero ni el drag & drop como vista principal; el tablero y el arrastre se eliminan en la Fase 5.
+- Pestañas finales del CRM de Buleano: `Requiere acción de Buleano`, `Solicitudes`, `Propuestas`, `Seña`, `Desarrollo` y `Todas`. Las pestañas se habilitan a medida que la fase correspondiente crea sus estados.
+- `Requiere acción de Buleano` es una vista derivada de `nextActor = buleano` y una acción pendiente concreta; no es una etapa ni una bandera manual. Incluye, entre otras: revisar una solicitud, evaluar una respuesta del vendedor, preparar una propuesta, aprobar internamente una propuesta, registrar su envío, confirmar el pago de la seña y enviar a desarrollo.
+- No entran en la cola principal los leads privados, las oportunidades esperando respuesta del vendedor, las propuestas enviadas esperando respuesta del cliente, los seguimientos futuros no vencidos, las oportunidades en desarrollo sin una tarea concreta de Buleano ni las oportunidades cerradas. Los vencimientos pueden ir en una vista o filtro secundario.
+- El panel del vendedor usa pestañas propias: `Mis leads`, `Consultas`, `Propuestas`, `Derivadas` e `Historial`.
+- Las pestañas, etapas, acciones y estados nuevos se definen con constantes/uniones tipadas y textos visibles centralizados; no usar textos visibles como claves de estado o permisos.
 
 ## Identidad interna y textos visibles
 
@@ -156,7 +210,7 @@ DEMO_URL=http://127.0.0.1:3002 npm run test:demo
 DEMO_URL=http://127.0.0.1:3002 node tests/interaction.cjs
 ```
 
-`tests/demo.cjs` cubre ventas, cuotas, comisiones, transferencias, móvil, roles, login y persistencia. `tests/interaction.cjs` cubre tablero, drag & drop, vista lista, búsqueda por teclado, filtro móvil y selección. No usar el puerto `3000` si hay un dev server del usuario corriendo; tampoco matarlo. Reportar siempre los comandos ejecutados y sus resultados reales.
+`tests/demo.cjs` cubre ventas, cuotas, comisiones, transferencias, móvil, roles, login y persistencia. `tests/interaction.cjs` cubre tablero, drag & drop, vista lista, búsqueda por teclado, filtro móvil y selección; la cobertura de tablero y drag & drop se retirará junto con el tablero en la Fase 5. Cada cambio de comportamiento debe actualizar las pruebas E2E correspondientes en el mismo commit. No usar el puerto `3000` si hay un dev server del usuario corriendo; tampoco matarlo. Reportar siempre los comandos ejecutados y sus resultados reales.
 
 ## Expectativa para trabajos futuros
 
