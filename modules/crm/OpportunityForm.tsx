@@ -11,28 +11,26 @@ import {
 } from "../shared";
 import { createProject } from "../projects";
 import { ClientInfo } from "./ClientInfo";
+import { canAccessClient, canApproveSale } from "./policies";
 import { LEAD_STAGE, OPEN_STAGES } from "./types";
 
 export function OpportunityForm() {
-  const { db, uid, admin, openRecord, update } = useApp();
+  const { db, uid, role, openRecord, update } = useApp();
+  const actor = { uid, role };
   const { id, close } = useRecord();
   const lead = db.leads[id];
   const [clientIndex, setClientIndex] = useState(
     lead?.client ??
       (id >= 0
         ? -1
-        : db.clients.findIndex(
-            (client) => admin || client.seller === uid,
-          )),
+        : db.clients.findIndex((client) => canAccessClient(actor, client))),
   );
   const [stage, setStage] = useState(lead?.stage ?? LEAD_STAGE.new);
+  const canApprove = canApproveSale(actor, stage);
 
   if (clientIndex < 0) {
     return (
-      <button
-        className="primary"
-        onClick={() => openRecord("newClient")}
-      >
+      <button className="primary" onClick={() => openRecord("newClient")}>
         Registrar primer cliente
       </button>
     );
@@ -66,9 +64,7 @@ export function OpportunityForm() {
           const isApproval =
             (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
               "value",
-            ) === "approve" &&
-            admin &&
-            stage === LEAD_STAGE.approval;
+            ) === "approve" && canApprove;
           update(
             (draft) => {
               const entry = {
@@ -80,12 +76,7 @@ export function OpportunityForm() {
               if (lead) draft.leads[id] = entry;
               else draft.leads.push(entry);
               if (isApproval) {
-                createProject(
-                  draft,
-                  clientIndex,
-                  customer.need,
-                  amount,
-                );
+                createProject(draft, clientIndex, customer.need, amount);
               }
             },
             isApproval
@@ -109,7 +100,7 @@ export function OpportunityForm() {
             >
               {db.clients.map(
                 (client, index) =>
-                  (admin || client.seller === uid) && (
+                  canAccessClient(actor, client) && (
                     <option key={index} value={index}>
                       {client.name}
                     </option>
@@ -134,11 +125,7 @@ export function OpportunityForm() {
           <>
             <div className="field-pair">
               <Field label="Etapa">
-                <Choice
-                  list={OPEN_STAGES}
-                  value={stage}
-                  set={setStage}
-                />
+                <Choice list={OPEN_STAGES} value={stage} set={setStage} />
               </Field>
               <Field label="Próximo contacto">
                 <input
@@ -148,23 +135,17 @@ export function OpportunityForm() {
                 />
               </Field>
             </div>
-            {stage === LEAD_STAGE.approval && admin && (
+            {canApprove && (
               <p>
-                Al aprobar la venta se creará el proyecto con dos cuotas del
-                50 %.
+                Al aprobar la venta se creará el proyecto con dos cuotas del 50
+                %.
               </p>
             )}
             <Actions>
-              <button
-                className={
-                  stage === LEAD_STAGE.approval && admin
-                    ? "btn"
-                    : "primary"
-                }
-              >
+              <button className={canApprove ? "btn" : "primary"}>
                 Guardar oportunidad
               </button>
-              {stage === LEAD_STAGE.approval && admin && (
+              {canApprove && (
                 <button value="approve" className="primary">
                   Aprobar venta y crear proyecto
                 </button>

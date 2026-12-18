@@ -1,4 +1,4 @@
-import { ROLE } from "../auth";
+import { ROLE, isAdmin } from "../auth";
 import {
   Actions,
   Field,
@@ -11,7 +11,9 @@ import {
 import { sources } from "./types";
 
 export function ClientForm() {
-  const { db, uid, admin, update } = useApp();
+  const { db, uid, role, update } = useApp();
+  const actor = { uid, role };
+  const canAssignSeller = isAdmin(actor);
   const { id, close } = useRecord();
   const client = db.clients[id];
 
@@ -38,9 +40,7 @@ export function ClientForm() {
             <Wa
               phone={client.phone}
               msg={
-                "Hola " +
-                client.name +
-                ", ¿cómo estás? Te escribo de Buleano."
+                "Hola " + client.name + ", ¿cómo estás? Te escribo de Buleano."
               }
             />
           </>
@@ -67,7 +67,7 @@ export function ClientForm() {
               phone: value("phone"),
               need: value("need"),
               source: value("source"),
-              seller: admin ? Number(value("seller")) : uid,
+              seller: canAssignSeller ? Number(value("seller")) : uid,
               notes: [
                 ...(value("note") ? [value("note")] : []),
                 ...(client?.notes || []),
@@ -103,7 +103,7 @@ export function ClientForm() {
               ))}
             </select>
           </Field>
-          {admin && (
+          {canAssignSeller && (
             <Field label="Vendedor">
               <select name="seller" defaultValue={client?.seller}>
                 {db.users.map(

@@ -24,8 +24,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Mantener `app/` en la raíz del proyecto y las rutas de Next.js en `app/`.
 - No cambiar textos visibles, estilos, diseño, reglas de negocio, permisos, validaciones, estructuras persistidas ni claves de almacenamiento sin una tarea explícita que lo pida.
 - No agregar dependencias, tecnologías, capas ni módulos nuevos sin justificación concreta y autorización. Preferir refactorizar lo existente.
-- No hacer commits salvo pedido explícito o acuerdo de commits por fase. Si se pide una refactorización sin commits acordados, dejar los cambios en el working tree para revisión del usuario.
-- El rediseño del CRM avanza por fases pequeñas, con un commit por fase aprobada; no mezclar en un mismo commit refactorizaciones sin cambio de comportamiento con cambios de producto.
+- No hacer commits salvo pedido explícito. Si se pide una refactorización, dejar los cambios en el working tree para revisión del usuario.
+- El rediseño del CRM avanza por fases pequeñas y revisables; no mezclar en un mismo cambio refactorizaciones sin cambio de comportamiento con cambios de producto.
 - Antes de tocar APIs, convenciones o estructura de Next.js, leer la documentación local indicada en los bloques de Next.js de arriba.
 - Ejecutar validaciones reales y reportar el resultado; no afirmar que algo pasa sin correrlo.
 
@@ -65,7 +65,7 @@ Cada módulo es dueño de su UI, tipos de dominio, reglas, constantes y componen
 - `modules/finance/`: `Payment`, `Transfer`, `COMMISSION_RATE`, `PARTNER_RATE`, `credit`, `commissionFor`, Comisiones, Cobros y formulario de cuota.
 - `modules/dashboard/`: calculadores de tareas (`tasks`), lista `Tasks`, gráfico `RevenueChart` y tablero.
 - `modules/team/`: páginas de Vendedores, Configuración, Recursos, Marketing, más `UserForm`.
-- `modules/search/`: buscador global y local, `SearchMenu` y `normalize`. Recibe `leadStages` como dato para no acoplarse al dominio de CRM.
+- `modules/search/`: buscador global y local, `SearchMenu` y `normalize`. Recibe `leadStages` y callbacks de acceso (`canAccessClient`, `canAccessProject`) desde el llamador para no acoplarse a los dominios de CRM o Projects.
 
 Los módulos de funcionalidad pueden depender de otros módulos solo por su API pública y por contratos; nunca importar archivos internos de otro módulo. Las dependencias de solo tipo deben declararse con `import type`.
 
@@ -89,6 +89,7 @@ No volver a agregar aquí tipos de dominio, reglas de negocio, datos semilla ni 
 - **UI**: componentes, formularios y estado visual local. Renderizan, llaman acciones de aplicación y leen selectores; no mutan `WorkspaceData`, no resuelven permisos ni reglas de negocio y no acceden a `localStorage` ni a APIs externas.
 - **Datos/API**: `infrastructure/` y `hooks/useWorkspaceData.ts` son la única frontera de persistencia. Hoy implementan `localStorage`; cuando exista backend, las llamadas HTTP se encapsulan en un adaptador de `WorkspaceStorage`/repositorio sin cambiar UI ni dominio. No crear una capa HTTP ficticia mientras la demo no la necesite.
 - Las reglas de permisos se centralizan en funciones de dominio reutilizadas por UI, comandos y selectores. No crear un sistema de autorización paralelo.
+- No crear envoltorios de permiso que solo devuelvan `isAdmin`; usar `isAdmin` directamente. Una política de módulo existe solo cuando expresa una regla adicional (propiedad, asignación, estado, etc.).
 - Cada caso de uso tiene una acción de aplicación como punto de entrada; evitar que varios componentes repliquen la misma transición o validación.
 
 ### `infrastructure/`
@@ -100,15 +101,15 @@ No volver a agregar aquí tipos de dominio, reglas de negocio, datos semilla ni 
 
 ## Propiedad del dominio
 
-| Concepto | Dueño | API pública |
-| --- | --- | --- |
-| Identidad, roles y sesión | `modules/auth` | `ROLE`, `roles`, `User`, `Role`, `resolveWorkspaceSession` |
-| Clientes, oportunidades y etapas | `modules/crm` | `Client`, `Lead`, `stages`, `LEAD_STAGE`, `OPEN_STAGES`, `sources`, componentes CRM |
-| Proyectos, estados y costos de infraestructura | `modules/projects` | `Project`, `states`, `PROJECT_STATE`, `createProject`, `infraCost` |
-| Pagos, transferencias y comisiones | `modules/finance` | `Payment`, `Transfer`, `COMMISSION_RATE`, `PARTNER_RATE`, `credit`, `commissionFor` |
-| Tareas y métricas del tablero | `modules/dashboard` | `tasks`, `Tasks`, `RevenueChart`, `Dashboard` |
-| Agregado persistido de la demo | `modules/workspace` | `WorkspaceData`, `INITIAL_WORKSPACE_DATA`, `WorkspaceStorage` |
-| Navegación y etiquetas visibles | `modules/workspace` | `NAV_ITEMS`, `PAGE_LABELS`, `DIALOG_LABELS`, `RECORD_LABELS` |
+| Concepto                                       | Dueño               | API pública                                                                                                 |
+| ---------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Identidad, roles y sesión                      | `modules/auth`      | `ROLE`, `roles`, `User`, `Role`, `Actor`, `isAdmin`, `resolveWorkspaceSession`                              |
+| Clientes, oportunidades y etapas               | `modules/crm`       | `Client`, `Lead`, `stages`, `LEAD_STAGE`, `OPEN_STAGES`, `sources`, políticas, selectores y componentes CRM |
+| Proyectos, estados y costos de infraestructura | `modules/projects`  | `Project`, `states`, `PROJECT_STATE`, `createProject`, `infraCost`, `canViewProject`                        |
+| Pagos, transferencias y comisiones             | `modules/finance`   | `Payment`, `Transfer`, `COMMISSION_RATE`, `PARTNER_RATE`, `credit`, `commissionFor`, políticas de acceso    |
+| Tareas y métricas del tablero                  | `modules/dashboard` | `tasks`, `Tasks`, `RevenueChart`, `Dashboard`                                                               |
+| Agregado persistido de la demo                 | `modules/workspace` | `WorkspaceData`, `INITIAL_WORKSPACE_DATA`, `WorkspaceStorage`                                               |
+| Navegación y etiquetas visibles                | `modules/workspace` | `NAV_ITEMS`, `PAGE_LABELS`, `DIALOG_LABELS`, `RECORD_LABELS`                                                |
 
 Regla: el dominio y sus reglas viven en el módulo dueño; `shared` solo puede consumir tipos por contrato cuando sea inevitable para el contexto global, y esos imports deben ser `import type`.
 
@@ -210,7 +211,7 @@ DEMO_URL=http://127.0.0.1:3002 npm run test:demo
 DEMO_URL=http://127.0.0.1:3002 node tests/interaction.cjs
 ```
 
-`tests/demo.cjs` cubre ventas, cuotas, comisiones, transferencias, móvil, roles, login y persistencia. `tests/interaction.cjs` cubre tablero, drag & drop, vista lista, búsqueda por teclado, filtro móvil y selección; la cobertura de tablero y drag & drop se retirará junto con el tablero en la Fase 5. Cada cambio de comportamiento debe actualizar las pruebas E2E correspondientes en el mismo commit. No usar el puerto `3000` si hay un dev server del usuario corriendo; tampoco matarlo. Reportar siempre los comandos ejecutados y sus resultados reales.
+`tests/demo.cjs` cubre ventas, cuotas, comisiones, transferencias, móvil, roles, login y persistencia. `tests/interaction.cjs` cubre tablero, drag & drop, vista lista, búsqueda por teclado, filtro móvil y selección; la cobertura de tablero y drag & drop se retirará junto con el tablero en la Fase 5. Cada cambio de comportamiento debe actualizar las pruebas E2E correspondientes en el mismo cambio. No usar el puerto `3000` si hay un dev server del usuario corriendo; tampoco matarlo. Reportar siempre los comandos ejecutados y sus resultados reales.
 
 ## Expectativa para trabajos futuros
 

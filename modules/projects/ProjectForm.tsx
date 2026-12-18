@@ -12,14 +12,16 @@ import {
   useApp,
   useRecord,
 } from "../shared";
-import { ROLE } from "../auth";
+import { ROLE, isAdmin } from "../auth";
 import { createProject } from "./domain";
 import { PaymentPreview } from "./PaymentPreview";
 import { Tech } from "./Tech";
 import { DOMAIN_RENEWAL_KEY, states } from "./types";
 
 export function ProjectForm() {
-  const { db, admin, openRecord, update } = useApp();
+  const { db, uid, role, openRecord, update } = useApp();
+  const actor = { uid, role };
+  const showFinancials = isAdmin(actor);
   const { id } = useRecord();
   const project = db.projects[id];
   const [client, setClient] = useState(0);
@@ -108,9 +110,7 @@ export function ProjectForm() {
     );
   }
 
-  const payments = db.payments.filter(
-    (payment) => payment.project === id,
-  );
+  const payments = db.payments.filter((payment) => payment.project === id);
 
   return (
     <RecordLayout
@@ -124,7 +124,7 @@ export function ProjectForm() {
           </SummaryLine>
           <p>Acceso de prueba · demo / ejemplo-{id + 1}</p>
           <Tech index={id} />
-          {admin &&
+          {showFinancials &&
             id === 0 &&
             !db.done.includes(DOMAIN_RENEWAL_KEY) && (
               <button
@@ -155,7 +155,7 @@ export function ProjectForm() {
             }
           />
         </Field>
-        {admin && (
+        {showFinancials && (
           <>
             <SummaryLine label="Vendedor">
               {db.users[project.seller].name}
@@ -165,37 +165,24 @@ export function ProjectForm() {
             </SummaryLine>
             <button
               className="link"
-              onClick={() =>
-                openRecord("clientDetails", project.client)
-              }
+              onClick={() => openRecord("clientDetails", project.client)}
             >
               Ver acuerdos y conversaciones →
             </button>
             <h3>
               Plan de pagos ·{" "}
-              {money(
-                total(
-                  payments.filter((payment) => payment.paid),
-                ),
-              )}{" "}
-              cobrado
+              {money(total(payments.filter((payment) => payment.paid)))} cobrado
             </h3>
             {payments.map((payment) => (
               <button
                 key={db.payments.indexOf(payment)}
                 className="item"
                 onClick={() =>
-                  openRecord(
-                    "paymentDetails",
-                    db.payments.indexOf(payment),
-                  )
+                  openRecord("paymentDetails", db.payments.indexOf(payment))
                 }
               >
-                {payment.label} · {fmt(payment.due)} ·{" "}
-                {money(payment.amount)}{" "}
-                <small>
-                  {payment.paid ? "Cobrado" : "Editar"}
-                </small>
+                {payment.label} · {fmt(payment.due)} · {money(payment.amount)}{" "}
+                <small>{payment.paid ? "Cobrado" : "Editar"}</small>
               </button>
             ))}
             <button

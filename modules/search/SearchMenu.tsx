@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
-import { ROLE } from "../auth";
 import { useApp } from "../shared";
 import type { PageId } from "../shared";
 
@@ -31,6 +30,8 @@ type Props = {
   filter?: string;
   onFilter?: (value: string) => void;
   leadStages: readonly string[];
+  canAccessClient?: (index: number) => boolean;
+  canAccessProject?: (index: number) => boolean;
 };
 
 export default function SearchMenu({
@@ -39,8 +40,10 @@ export default function SearchMenu({
   filter,
   onFilter,
   leadStages,
+  canAccessClient,
+  canAccessProject,
 }: Props) {
-  const { db, openRecord, go, uid, role, admin } = useApp();
+  const { db, openRecord, go } = useApp();
   const [expanded, setExpanded] = useState(false);
   const [term, setTerm] = useState("");
   const [active, setActive] = useState(0);
@@ -69,13 +72,10 @@ export default function SearchMenu({
     );
   }
 
-  const canAccessClient = (index: number) =>
-    admin || (role === ROLE.seller && db.clients[index].seller === uid);
-
   if (global || clients) {
     groups.push(
       db.clients.flatMap((client, index) =>
-        canAccessClient(index)
+        canAccessClient?.(index)
           ? [
               {
                 title: client.name,
@@ -94,7 +94,7 @@ export default function SearchMenu({
     groups.push(
       db.leads.flatMap((lead, index) => {
         const client = db.clients[lead.client];
-        return canAccessClient(lead.client)
+        return client && canAccessClient?.(lead.client)
           ? [
               {
                 title: client.name,
@@ -112,7 +112,7 @@ export default function SearchMenu({
   if (global) {
     groups.push(
       db.projects.flatMap((project, index) =>
-        admin || (role === ROLE.developer && project.dev === uid)
+        canAccessProject?.(index)
           ? [
               {
                 title: db.clients[project.client].name,
@@ -133,10 +133,7 @@ export default function SearchMenu({
           [result.title, result.detail, result.keywords].join(" "),
         ).includes(query),
       )
-      .slice(
-        0,
-        query ? undefined : global ? 3 : 6,
-      ),
+      .slice(0, query ? undefined : global ? 3 : 6),
   );
 
   function updateFilter(nextValue: string) {
@@ -223,9 +220,7 @@ export default function SearchMenu({
             ) {
               event.preventDefault();
               const direction = event.key === "ArrowDown" ? 1 : -1;
-              setActive(
-                (active + direction + results.length) % results.length,
-              );
+              setActive((active + direction + results.length) % results.length);
             }
           }}
         />

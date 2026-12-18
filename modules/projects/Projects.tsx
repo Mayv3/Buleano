@@ -10,16 +10,20 @@ import {
   money,
   useApp,
 } from "../shared";
+import { isAdmin } from "../auth";
+import { canViewProject } from "./policies";
 import { states } from "./types";
 
 export default function Projects({ short = false }: { short?: boolean }) {
-  const { db, admin, uid, openRecord } = useApp();
+  const { db, uid, role, openRecord } = useApp();
+  const actor = { uid, role };
+  const showFinancials = isAdmin(actor);
   const [filter, setFilter] = useState(0);
   const rows = db.projects
     .map((project, index) => ({ ...project, i: index }))
     .filter(
       (project) =>
-        (admin || project.dev === uid) &&
+        canViewProject(actor, project) &&
         (!filter || project.state === filter - 1),
     )
     .sort(
@@ -47,9 +51,9 @@ export default function Projects({ short = false }: { short?: boolean }) {
             <tr>
               <th>Proyecto</th>
               <th>Cliente</th>
-              {admin && <th>Vendedor</th>}
+              {showFinancials && <th>Vendedor</th>}
               <th>Estado</th>
-              {admin && <th>Monto</th>}
+              {showFinancials && <th>Monto</th>}
               <th>Fecha</th>
               <th />
             </tr>
@@ -58,9 +62,7 @@ export default function Projects({ short = false }: { short?: boolean }) {
             {rows.slice(0, short ? 5 : undefined).map((project) => (
               <tr
                 key={project.i}
-                onClick={() =>
-                  openRecord("projectDetails", project.i)
-                }
+                onClick={() => openRecord("projectDetails", project.i)}
               >
                 <td>
                   <button>
@@ -72,7 +74,7 @@ export default function Projects({ short = false }: { short?: boolean }) {
                   </button>
                 </td>
                 <td>{db.clients[project.client].name}</td>
-                {admin && (
+                {showFinancials && (
                   <td>
                     <div className="row">
                       <Avatar i={project.seller} />
@@ -85,7 +87,7 @@ export default function Projects({ short = false }: { short?: boolean }) {
                     {states[project.state]}
                   </span>
                 </td>
-                {admin && (
+                {showFinancials && (
                   <td>
                     <strong>{money(project.amount)}</strong>
                   </td>

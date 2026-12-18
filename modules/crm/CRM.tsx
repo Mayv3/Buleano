@@ -1,15 +1,14 @@
 import { useState } from "react";
+import { Avatar, Empty, Logo, useApp, Wa, fmt, money, total } from "../shared";
+import { SearchMenu } from "../search";
+import { canAccessClient, canMoveOpportunity } from "./policies";
 import {
-  Avatar,
-  Empty,
-  Logo,
-  useApp,
-  Wa,
-  fmt,
-  money,
-  total,
-} from "../shared";
-import { SearchMenu, normalize } from "../search";
+  findFirstMatchingLeadStage,
+  getOpenLeads,
+  getVisibleClients,
+  getVisibleLeads,
+  groupLeadsByStage,
+} from "./selectors";
 import { LEAD_STAGE, stages } from "./types";
 
 type CrmView = "board" | "list";
@@ -20,53 +19,30 @@ const VIEW_OPTIONS: { id: CrmView; label: string }[] = [
 ];
 
 export default function CRM({ clients }: { clients: boolean }) {
-  const { db, admin, uid, openRecord, update, toast } = useApp();
+  const { db, uid, role, openRecord, update, toast } = useApp();
+  const actor = { uid, role };
   const [query, setQuery] = useState("");
   const [view, setView] = useState<CrmView>("board");
   const [visibleStage, setVisibleStage] = useState<number>(LEAD_STAGE.new);
   const [dragTarget, setDragTarget] = useState(-1);
 
-  const allowed = (index: number) =>
-    admin || db.clients[index].seller === uid;
-
-  const matches = (index: number, extra = "", term = query) => {
+  function handleClientAccess(index: number) {
     const client = db.clients[index];
-    return (
-      allowed(index) &&
-      normalize(
-        [client.name, extra, client.need, client.phone, client.source].join(
-          " ",
-        ),
-      ).includes(normalize(term))
-    );
-  };
+    return !!client && canAccessClient(actor, client);
+  }
 
-  const visible = db.clients
-    .map((client, index) => ({ ...client, i: index }))
-    .filter((client) => matches(client.i));
-
-  const leads = db.leads
-    .map((lead, index) => ({ ...lead, i: index }))
-    .filter((lead) => matches(lead.client, stages[lead.stage]));
-
-  const pipeline = leads.filter((lead) => lead.stage !== LEAD_STAGE.won);
-
-  const groups = stages.map((name, index) => ({
-    name,
-    rows: leads.filter((lead) => lead.stage === index),
-  }));
+  const visible = getVisibleClients(db, actor, query);
+  const leads = getVisibleLeads(db, actor, query);
+  const pipeline = getOpenLeads(leads);
+  const groups = groupLeadsByStage(leads);
 
   function handleDrop(raw: string, stageIndex: number) {
     setDragTarget(-1);
     const leadIndex = Number(raw);
     const lead = db.leads[leadIndex];
-    if (
-      !raw ||
-      !lead ||
-      !allowed(lead.client) ||
-      lead.stage === LEAD_STAGE.won ||
-      lead.stage === stageIndex
-    ) {
+    if (!raw || !lead) return;
+    const client = db.clients[lead.client];
+    if (!client || !canMoveOpportunity(actor, client, lead, stageIndex)) {
       return;
     }
     if (stageIndex === LEAD_STAGE.won) {
@@ -77,12 +53,9 @@ export default function CRM({ clients }: { clients: boolean }) {
       }
       return;
     }
-    update(
-      (draft) => {
-        draft.leads[leadIndex].stage = stageIndex;
-      },
-      "Oportunidad en " + stages[stageIndex],
-    );
+    update((draft) => {
+      draft.leads[leadIndex].stage = stageIndex;
+    }, "Oportunidad en " + stages[stageIndex]);
   }
 
   return (
@@ -94,13 +67,12 @@ export default function CRM({ clients }: { clients: boolean }) {
           onFilter={(term) => {
             setQuery(term);
             if (!clients && term) {
-              const first = db.leads.find((lead) =>
-                matches(lead.client, stages[lead.stage], term),
-              );
-              if (first) setVisibleStage(first.stage);
+              const firstStage = findFirstMatchingLeadStage(db, actor, term);
+              if (firstStage !== undefined) setVisibleStage(firstStage);
             }
           }}
           leadStages={stages}
+          canAccessClient={handleClientAccess}
         />
         {!clients && (
           <div
@@ -161,9 +133,7 @@ export default function CRM({ clients }: { clients: boolean }) {
               <select
                 aria-label="Etapa visible"
                 value={visibleStage}
-                onChange={(event) =>
-                  setVisibleStage(+event.target.value)
-                }
+                onChange={(event) => setVisibleStage(+event.target.value)}
               >
                 {groups.map(({ name, rows }, index) => (
                   <option key={name} value={index}>
@@ -197,19 +167,14 @@ export default function CRM({ clients }: { clients: boolean }) {
                   }}
                   onDragLeave={(event) => {
                     if (
-                      !event.currentTarget.contains(
-                        event.relatedTarget as Node,
-                      )
+                      !event.currentTarget.contains(event.relatedTarget as Node)
                     ) {
                       setDragTarget(-1);
                     }
                   }}
                   onDrop={(event) => {
                     event.preventDefault();
-                    handleDrop(
-                      event.dataTransfer.getData("lead"),
-                      stageIndex,
-                    );
+                    handleDrop(event.dataTransfer.getData("lead"), stageIndex);
                   }}
                 >
                   <div className="stage-heading">
@@ -231,16 +196,11 @@ export default function CRM({ clients }: { clients: boolean }) {
                         className="lead"
                         draggable={!won}
                         onDragStart={(event) => {
-                          event.dataTransfer.setData(
-                            "lead",
-                            String(lead.i),
-                          );
+                          event.dataTransfer.setData("lead", String(lead.i));
                           event.dataTransfer.effectAllowed = "move";
                         }}
                         onDragEnd={() => setDragTarget(-1)}
-                        onClick={() =>
-                          openRecord("editOpportunity", lead.i)
-                        }
+                        onClick={() => openRecord("editOpportunity", lead.i)}
                       >
                         <strong>{client.name}</strong>
                         <small>{client.need}</small>

@@ -1,8 +1,8 @@
 import { Empty, date, fmt, money, today, useApp } from "../shared";
 import type { RecordKind } from "../shared";
 import type { WorkspaceData } from "../workspace";
-import { ROLE } from "../auth";
-import { LEAD_STAGE } from "../crm";
+import { isAdmin } from "../auth";
+import { canAccessClient, canApproveSale, LEAD_STAGE } from "../crm";
 import { DOMAIN_RENEWAL_KEY } from "../projects";
 
 export type TaskItem = {
@@ -15,9 +15,9 @@ export type TaskItem = {
 };
 
 export function tasks(d: WorkspaceData, uid: number): TaskItem[] {
-  const admin = d.users[uid].role === ROLE.admin;
+  const actor = { uid, role: d.users[uid].role };
   const list: TaskItem[] = d.payments.flatMap((payment, index) =>
-    !payment.paid && admin
+    !payment.paid && isAdmin(actor)
       ? [
           {
             title: "Cobrar " + payment.label.toLowerCase(),
@@ -37,11 +37,11 @@ export function tasks(d: WorkspaceData, uid: number): TaskItem[] {
   d.leads.forEach((lead, index) => {
     if (
       lead.stage === LEAD_STAGE.won ||
-      (!admin && d.clients[lead.client].seller !== uid)
+      !canAccessClient(actor, d.clients[lead.client])
     ) {
       return;
     }
-    const approve = lead.stage === LEAD_STAGE.approval && admin;
+    const approve = canApproveSale(actor, lead.stage);
     if (lead.next || approve) {
       list.push({
         title: approve ? "Aprobar presupuesto" : "Seguimiento comercial",
@@ -54,7 +54,7 @@ export function tasks(d: WorkspaceData, uid: number): TaskItem[] {
     }
   });
 
-  if (admin && !d.done.includes(DOMAIN_RENEWAL_KEY)) {
+  if (isAdmin(actor) && !d.done.includes(DOMAIN_RENEWAL_KEY)) {
     list.unshift({
       title: "Renovar dominio",
       sub: "estudionorte.com",

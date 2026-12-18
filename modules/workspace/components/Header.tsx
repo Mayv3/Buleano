@@ -1,8 +1,9 @@
 import { Bell, ChevronRight, PanelLeft } from "lucide-react";
-import { Avatar, ThemeButton } from "../../shared";
+import { Avatar, ThemeButton, useApp } from "../../shared";
 import type { DialogId, PageId } from "../../shared";
 import { SearchMenu, type PageOption } from "../../search";
-import { stages } from "../../crm";
+import { canAccessClient, stages } from "../../crm";
+import { canViewProject } from "../../projects";
 import { PAGE_LABELS } from "../navigation";
 
 type Props = {
@@ -24,13 +25,22 @@ export function Header({
   setMenu,
   openDialog,
 }: Props) {
+  const { db, uid: currentUid, role } = useApp();
+  const actor = { uid: currentUid, role };
+
+  function handleClientAccess(index: number) {
+    const client = db.clients[index];
+    return !!client && canAccessClient(actor, client);
+  }
+
+  function handleProjectAccess(index: number) {
+    const project = db.projects[index];
+    return !!project && canViewProject(actor, project);
+  }
+
   return (
     <header>
-      <button
-        aria-label="Menú"
-        className="icon"
-        onClick={() => setMenu(!menu)}
-      >
+      <button aria-label="Menú" className="icon" onClick={() => setMenu(!menu)}>
         <PanelLeft />
       </button>
       <i />
@@ -42,6 +52,8 @@ export function Header({
         key={page + uid}
         pages={pages}
         leadStages={stages}
+        canAccessClient={handleClientAccess}
+        canAccessProject={handleProjectAccess}
       />
       <ThemeButton />
       <button
@@ -52,10 +64,7 @@ export function Header({
         <Bell />
         {count > 0 && <em />}
       </button>
-      <button
-        aria-label="Mi cuenta"
-        onClick={() => openDialog("account")}
-      >
+      <button aria-label="Mi cuenta" onClick={() => openDialog("account")}>
         <Avatar i={uid} />
       </button>
     </header>

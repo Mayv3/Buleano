@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { ROLE } from "../auth";
+import { ROLE, isAdmin } from "../auth";
 import { Avatar, Choice, fmt, money, total, useApp } from "../shared";
+import { canViewCommissionsFor } from "./policies";
 import { COMMISSION_RATE, commissionFor } from "./types";
 
 export function Commissions() {
-  const { db, uid, admin, update } = useApp();
+  const { db, uid, role, update } = useApp();
+  const actor = { uid, role };
   const [filter, setFilter] = useState(0);
   const paidPayments = db.payments.filter((payment) => payment.paid);
 
@@ -15,7 +17,7 @@ export function Commissions() {
   ) {
     if (!(commission > 0)) return null;
     if (balance <= 0) return "Liquidada";
-    if (!admin) {
+    if (!isAdmin(actor)) {
       return "Pendiente de liquidación · " + money(balance);
     }
     return (
@@ -44,7 +46,7 @@ export function Commissions() {
         />
       </div>
       {db.users.map((user, index) => {
-        if (user.role !== ROLE.seller || (!admin && index !== uid)) {
+        if (user.role !== ROLE.seller || !canViewCommissionsFor(actor, index)) {
           return null;
         }
         const rows = paidPayments.filter((payment) => {

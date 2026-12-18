@@ -1,3 +1,4 @@
+import { isAdmin } from "../auth";
 import { money, useApp } from "../shared";
 import { infraCost } from "./domain";
 import { DOMAIN_RENEWAL_KEY } from "./types";
@@ -7,12 +8,11 @@ const INACTIVE_PROJECT_INDEX = 2;
 const RENEWAL_PROJECT_INDEX = 0;
 
 export function Tech({ index }: { index: number }) {
-  const { db, admin } = useApp();
+  const { db, uid, role } = useApp();
+  const actor = { uid, role };
   const project = db.projects[index];
   const domain =
-    db.clients[project.client].name
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "") +
+    db.clients[project.client].name.toLowerCase().replace(/[^a-z0-9]/g, "") +
     (index % 3 ? ".buleano.com" : ".com");
   let status = "activa";
   if (index === OUTAGE_PROJECT_INDEX) status = "caída";
@@ -40,7 +40,7 @@ export function Tech({ index }: { index: number }) {
         hola@{domain} · Routing activo · {index * 51 + 84} envíos
       </span>
       <span>{renewalLabel}</span>
-      {admin && <strong>{money(infraCost(index))} / mes</strong>}
+      {isAdmin(actor) && <strong>{money(infraCost(index))} / mes</strong>}
     </div>
   );
 }
