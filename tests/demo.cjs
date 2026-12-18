@@ -59,11 +59,8 @@ const assert = require("node:assert/strict");
       "Cobros",
       "Vendedores",
       "Comisiones",
-      "Finanzas",
-      "Infraestructura",
       "Marketing",
       "Recursos",
-      "Asistente MCP",
       "Configuración",
     ]) {
       await button("Menú");
@@ -96,7 +93,7 @@ const assert = require("node:assert/strict");
     assert.ok(!(await p.locator("main").innerText()).includes("$"));
     await button("Mi cuenta");
     await p.locator("dialog button").filter({ hasText: "Sofía Gómez" }).click();
-    assert.equal(await p.locator("aside").getByText("Finanzas").count(), 0);
+    assert.equal(await p.locator("aside").getByText("Cobros").count(), 0);
     await button("Mi cuenta");
     await button("Cerrar sesión");
     await button("Continuar con Google");

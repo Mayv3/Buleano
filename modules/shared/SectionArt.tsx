@@ -196,33 +196,6 @@ function Scene({ page }: { page: string }) {
           </g>
         </>
       );
-    case "Finanzas":
-      return (
-        <>
-          <Bars />
-          <Pile x={214} y={129} count={5} />
-          <Pile x={242} y={129} count={2} />
-          <Coin x={234} y={72} r={20} />
-        </>
-      );
-    case "Infraestructura":
-      return (
-        <>
-          <path
-            fill={paper}
-            d="M108 79a21 21 0 0 1 1-42c8-30 56-29 65 0a30 30 0 0 1 49 7c35-4 40 35 8 35Z"
-          />
-          {[0, 1].map((i) => (
-            <g key={i} transform={`translate(119 ${70 + i * 29})`}>
-              <rect width="114" height="28" rx="6" fill={i ? purple : mint} />
-              <path d="M11 14h33" />
-              <circle cx="90" cy="14" r="4" fill={gold} />
-              <circle cx="103" cy="14" r="4" fill={paper} />
-            </g>
-          ))}
-          <Cat x={90} y={101} />
-        </>
-      );
     case "Marketing":
       return (
         <>
@@ -249,26 +222,6 @@ function Scene({ page }: { page: string }) {
           />
           <path d="M158 52v41m-60-43 35 6m-35 8 35 6m51-15 34-6" />
           <path d="M205 34v34l9-9 9 7V33Z" fill={peach} />
-        </>
-      );
-    case "Asistente MCP":
-      return (
-        <>
-          <path d="M163 35V19" />
-          <circle cx="163" cy="16" r="6" fill={gold} />
-          <rect x="93" y="55" width="141" height="40" rx="12" fill={purple} />
-          <rect x="106" y="34" width="115" height="93" rx="25" fill={paper} />
-          <rect x="119" y="52" width="90" height="46" rx="17" fill="#43335e" />
-          <path
-            d="M141 70v10m43-10v10m-27 2q6 6 12 0"
-            stroke={mint}
-            strokeWidth="6"
-          />
-          <path
-            d="M220 31q0-15 14-15h40q13 0 13 15v14q0 13-14 13h-30l-14 12 2-14q-11-1-11-13Z"
-            fill={mint}
-          />
-          <path d="M238 36h1m13 0h1m13 0h1" strokeWidth="5" />
         </>
       );
     case "Configuración":

@@ -1,4 +1,3 @@
-export { FinanceOverview } from "./FinanceOverview";
 export { Commissions } from "./Commissions";
 export { Payments } from "./Payments";
 export { PaymentForm } from "./PaymentForm";

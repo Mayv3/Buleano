@@ -6,14 +6,9 @@ import type { DialogId, PageId, RecordKind } from "../../shared";
 import { SectionArt } from "../../shared";
 import Dashboard from "../../dashboard";
 import CRM from "../../crm";
-import Projects, { CloudView } from "../../projects";
-import { Commissions, FinanceOverview, Payments } from "../../finance";
-import Team, {
-  Marketing,
-  McpAssistant,
-  Resources,
-  Settings,
-} from "../../team";
+import Projects from "../../projects";
+import { Commissions, Payments } from "../../finance";
+import Team, { Marketing, Resources, Settings } from "../../team";
 import { PAGE_LABELS, RECORD_LABELS } from "../navigation";
 
 type Props = {
@@ -80,20 +75,14 @@ export function PageRenderer({
         return <CRM clients={true} />;
       case "projects":
         return <Projects />;
-      case "infrastructure":
-        return <CloudView />;
       case "payments":
         return <Payments />;
-      case "finance":
-        return <FinanceOverview />;
       case "commissions":
         return <Commissions />;
       case "marketing":
         return <Marketing />;
       case "resources":
         return <Resources />;
-      case "mcpAssistant":
-        return <McpAssistant />;
       case "sellers":
         return <Team />;
       case "settings":

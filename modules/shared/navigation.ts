@@ -6,11 +6,8 @@ export type PageId =
   | "payments"
   | "sellers"
   | "commissions"
-  | "finance"
-  | "infrastructure"
   | "marketing"
   | "resources"
-  | "mcpAssistant"
   | "settings";
 
 export type DialogId =

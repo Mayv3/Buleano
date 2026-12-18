@@ -60,10 +60,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Cada módulo es dueño de su UI, tipos de dominio, reglas, constantes y componentes específicos. Su API pública se expone en su `index.ts`.
 
 - `modules/crm/`: `Client`, `Lead`, etapas (`stages`, `LEAD_STAGE`, `OPEN_STAGES`), orígenes, listado/tablero CRM, ficha de cliente y formularios comerciales.
-- `modules/projects/`: `Project`, estados (`states`, `PROJECT_STATE`), `createProject`, `infraCost`, clave de renovación de dominio, listado, vista Cloud/Infraestructura, formulario de proyecto y resumen de pagos.
-- `modules/finance/`: `Payment`, `Transfer`, `COMMISSION_RATE`, `PARTNER_RATE`, `credit`, `commissionFor`, Finanzas, Comisiones, Cobros y formulario de cuota.
+- `modules/projects/`: `Project`, estados (`states`, `PROJECT_STATE`), `createProject`, `infraCost`, clave de renovación de dominio, listado, formulario de proyecto y resumen de pagos.
+- `modules/finance/`: `Payment`, `Transfer`, `COMMISSION_RATE`, `PARTNER_RATE`, `credit`, `commissionFor`, Comisiones, Cobros y formulario de cuota.
 - `modules/dashboard/`: calculadores de tareas (`tasks`), lista `Tasks`, gráfico `RevenueChart` y tablero.
-- `modules/team/`: páginas de Vendedores, Configuración, Recursos, Marketing y Asistente MCP, más `UserForm`.
+- `modules/team/`: páginas de Vendedores, Configuración, Recursos, Marketing, más `UserForm`.
 - `modules/search/`: buscador global y local, `SearchMenu` y `normalize`. Recibe `leadStages` como dato para no acoplarse al dominio de CRM.
 
 Los módulos de funcionalidad pueden depender de otros módulos solo por su API pública y por contratos; nunca importar archivos internos de otro módulo. Las dependencias de solo tipo deben declararse con `import type`.

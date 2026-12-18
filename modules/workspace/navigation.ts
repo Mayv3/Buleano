@@ -22,11 +22,8 @@ export const PAGE_LABELS: Record<PageId, string> = {
   payments: "Cobros",
   sellers: "Vendedores",
   commissions: "Comisiones",
-  finance: "Finanzas",
-  infrastructure: "Infraestructura",
   marketing: "Marketing",
   resources: "Recursos",
-  mcpAssistant: "Asistente MCP",
   settings: "Configuración",
 };
 
@@ -74,19 +71,7 @@ export const NAV_ITEMS: NavItem[] = [
     roles: [ROLE.admin, ROLE.seller],
   },
   {
-    group: "",
-    page: "finance",
-    label: PAGE_LABELS.finance,
-    roles: [ROLE.admin],
-  },
-  {
     group: "Herramientas",
-    page: "infrastructure",
-    label: PAGE_LABELS.infrastructure,
-    roles: [ROLE.admin],
-  },
-  {
-    group: "",
     page: "marketing",
     label: PAGE_LABELS.marketing,
     roles: [ROLE.admin],
@@ -96,12 +81,6 @@ export const NAV_ITEMS: NavItem[] = [
     page: "resources",
     label: PAGE_LABELS.resources,
     roles: [ROLE.admin, ROLE.seller],
-  },
-  {
-    group: "",
-    page: "mcpAssistant",
-    label: PAGE_LABELS.mcpAssistant,
-    roles: [ROLE.admin],
   },
   {
     group: "",
